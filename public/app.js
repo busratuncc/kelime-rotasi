@@ -225,8 +225,8 @@ function renderStudy() {
   $('wordExample').textContent = word.example;
   $('wordSynonyms').textContent = Array.isArray(word.synonyms) && word.synonyms.length ? word.synonyms.join(', ') : 'Bu kelime için yakın eş anlamlı eklenmemiş.';
   $('wordInfo').classList.remove('hidden');
-  $('studyMeaning').classList.toggle('hidden', !state.revealed);
-  $('studyHint').classList.toggle('hidden', state.revealed);
+  $('studyMeaning').classList.remove('hidden');
+  $('studyHint').classList.add('hidden');
   $('markLearned').textContent = isLearned ? '✓ Öğrenildi' : 'Öğrendim ✓';
   $('markLearned').classList.toggle('done', isLearned);
   $('studyProgress').textContent = `${state.learned.size} kelime öğrenildi`;
@@ -441,12 +441,6 @@ function wireEvents() {
     }
   };
   $('prevWord').onclick = () => { if (state.index > 0) { state.index--; state.revealed = false; saveScreen(); renderStudy(); } };
-  $('studyCard').onclick = event => {
-    if (event.target.closest('button')) return;
-    state.revealed = !state.revealed;
-    saveScreen();
-    renderStudy();
-  };
   $('studySound').onclick = event => { event.stopPropagation(); const word = wordsFor(state.currentLevel)[state.index]; if (word) speakEnglish(word.word); };
   $('addWord').onclick = addWord;
   document.querySelectorAll('[data-password]').forEach(button => button.onclick = () => {
