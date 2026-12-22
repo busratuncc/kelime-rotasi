@@ -41,3 +41,14 @@ Kelime tanımları `data/words.json` içindedir ve ilk açılışta veritabanın
 ## Hukuki metin taslağı
 
 Gizlilik ve Aydınlatma Metni, veri sorumlusunun kimliği/iletişim bilgisi ile gerçek barındırma ve e-posta sağlayıcısı bilgileri eklenmeden tamamlanmış sayılmaz. Bu alanları yayımdan önce uygulama sahibinin doldurması gerekir.
+
+## Android ve iOS mobil uygulaması
+
+`mobile/` klasöründe React Native ve Expo ile hazırlanmış yerel mobil uygulama bulunur. Ekranlar Android/iOS bileşenleriyle çizilir; WebView kullanmaz. Hesap, kelime ve ilerleme verileri aynı Express/PostgreSQL API’sine kaydedilir.
+
+1. `mobile/.env.example` dosyasını `.env` olarak kopyalayın.
+2. `EXPO_PUBLIC_API_URL` değerini API’nizin HTTPS adresine ayarlayın (ör. `https://alanadiniz.com`). Bu değer uygulama paketine yazılır ve gizli bilgi olmamalıdır.
+3. `cd mobile` içinde Expo hesabıyla `npm install -g eas-cli`, `eas login` ve ilk kurulumda `eas build:configure` çalıştırın.
+4. `eas build --platform android --profile preview` komutuyla kurulabilir APK alın. iOS için `eas build --platform ios --profile production` kullanın.
+
+Yerel Android emülatöründe API `http://10.0.2.2:3000` adresinde olmalıdır. Fiziksel cihazda geliştirme yaparken `.env` içindeki adresi bilgisayarın yerel ağ IP’siyle değiştirin. Üretim sürümü için API’yi alan adında HTTPS arkasında yayınlayın. VPS dağıtım adımları `deploy/README.md` içindedir.

@@ -47,6 +47,7 @@ const cookieOptions = {
 function issueSession(res, user) {
   const token = jwt.sign({ sub: String(user.id) }, JWT_SECRET, { expiresIn: '14d' });
   res.cookie(COOKIE_NAME, token, cookieOptions);
+  return token;
 }
 
 function makeMailer() {
@@ -110,8 +111,8 @@ app.post('/api/auth/register', authLimiter, async (req, res, next) => {
        RETURNING id, name, email, phone, start_level AS "startLevel"`,
       [name, email, phone, startLevel, passwordHash, TERMS_VERSION]
     );
-    issueSession(res, result.rows[0]);
-    res.status(201).json({ user: result.rows[0] });
+    const sessionToken = issueSession(res, result.rows[0]);
+    res.status(201).json({ user: result.rows[0], ...(req.get('X-Native-App') === 'kelime-rotasi' ? { token: sessionToken } : {}) });
   } catch (error) {
     if (error.code === '23505') return res.status(409).json({ error: 'Bu e-posta ile bir hesap var.' });
     next(error);
@@ -128,8 +129,8 @@ app.post('/api/auth/login', authLimiter, async (req, res, next) => {
       return res.status(401).json({ error: 'E-posta veya şifre hatalı.' });
     }
     const safeUser = { id: user.id, name: user.name, email: user.email, phone: user.phone, startLevel: user.start_level };
-    issueSession(res, safeUser);
-    res.json({ user: safeUser });
+    const sessionToken = issueSession(res, safeUser);
+    res.json({ user: safeUser, ...(req.get('X-Native-App') === 'kelime-rotasi' ? { token: sessionToken } : {}) });
   } catch (error) { next(error); }
 });
 
@@ -157,7 +158,9 @@ app.post('/api/auth/forgot-password', resetLimiter, async (req, res, next) => {
       [found.rows[0].id, tokenHash]
     );
     const baseUrl = String(process.env.PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '');
-    const resetUrl = `${baseUrl}/?resetToken=${encodeURIComponent(rawToken)}`;
+    const resetUrl = req.get('X-Native-App') === 'kelime-rotasi'
+      ? `kelimerotasi://reset?token=${encodeURIComponent(rawToken)}`
+      : `${baseUrl}/?resetToken=${encodeURIComponent(rawToken)}`;
     try {
       await mailer.sendMail({
         from: process.env.SMTP_FROM,
