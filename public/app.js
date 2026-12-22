@@ -47,6 +47,8 @@ function notify(message) {
 }
 
 function showAuth(mode = 'login') {
+  $('appLoading').classList.add('hidden');
+  document.documentElement.classList.remove('booting');
   $('authView').classList.remove('hidden');
   for (const id of ['dashboard', 'studyView', 'learnedView', 'forgotView']) $(id).classList.add('hidden');
   $('emailVerifyPanel').classList.add('hidden');
@@ -71,6 +73,8 @@ function showEmailVerification(result, mode) {
 }
 
 function showForgot(token = '') {
+  $('appLoading').classList.add('hidden');
+  document.documentElement.classList.remove('booting');
   for (const id of ['authView', 'dashboard', 'studyView', 'learnedView']) $(id).classList.add('hidden');
   $('forgotView').classList.remove('hidden');
   $('resetNotice').textContent = '';
@@ -116,6 +120,8 @@ async function populateCountryCodes() {
 function showPage(page) {
   state.page = page;
   saveScreen();
+  $('appLoading').classList.add('hidden');
+  document.documentElement.classList.remove('booting');
   for (const id of ['dashboard', 'studyView', 'learnedView']) $(id).classList.toggle('hidden', id !== page);
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (page === 'studyView') renderStudy();
@@ -156,10 +162,8 @@ async function startSession(user) {
   state.revealed = false;
   $('authView').classList.add('hidden');
   $('forgotView').classList.add('hidden');
-  $('dashboard').classList.remove('hidden');
-  $('profileBtn').classList.remove('hidden');
-  $('logoutBtn').classList.remove('hidden');
-  $('learnedTop').classList.remove('hidden');
+  for (const id of ['dashboard', 'studyView', 'learnedView']) $(id).classList.add('hidden');
+  $('appLoading').classList.remove('hidden');
   $('profileName').textContent = user.name.split(' ')[0];
   $('avatar').textContent = user.name.trim()[0].toUpperCase();
   $('welcomeTitle').textContent = `Merhaba, ${user.name.split(' ')[0]} 👋`;
@@ -182,8 +186,15 @@ async function startSession(user) {
     if (levels.includes(urlLevel)) state.currentLevel = urlLevel;
     if (urlIndex !== null && Number.isFinite(Number(urlIndex))) state.index = Math.max(0, Number(urlIndex));
     renderDashboard();
+    $('profileBtn').classList.remove('hidden');
+    $('logoutBtn').classList.remove('hidden');
+    $('learnedTop').classList.remove('hidden');
     showPage(state.page);
-  } catch (error) { notify(error.message); }
+  } catch (error) {
+    $('appLoading').textContent = `Ekran yüklenemedi: ${error.message} Sayfayı yenileyip tekrar dene.`;
+    $('appLoading').classList.remove('hidden');
+    document.documentElement.classList.remove('booting');
+  }
 }
 
 function renderDashboard() {
@@ -484,6 +495,7 @@ function wireEvents() {
 
 async function boot() {
   wireEvents();
+  $('appLoading').classList.remove('hidden');
   if (storageGet('kelimerotasi_theme') === 'dark') {
     document.documentElement.dataset.theme = 'dark';
     $('themeBtn').textContent = '☀';
