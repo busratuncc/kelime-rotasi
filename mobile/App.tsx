@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import * as SecureStore from 'expo-secure-store';
-import * as Speech from 'expo-speech';
+import { useAudioPlayer } from 'expo-audio';
 import * as Linking from 'expo-linking';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -23,10 +23,12 @@ type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 type Page = 'auth' | 'verify' | 'home' | 'study' | 'learned' | 'forgot' | 'privacy' | 'terms';
 type User = { id: number; name: string; email: string; phone: string; startLevel: Level };
 type Word = { id: number; level: Level; word: string; translation: string; definition: string; example: string; synonyms: string[] };
+type ProgressStatus = 'review' | 'learned' | 'memorized';
 type Country = [string, string, string];
 
 const levels: Level[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const levelNames = ['Başlangıç', 'Temel', 'Orta altı', 'Orta üstü', 'İleri', 'Yetkin'];
+const progressStatusOptions: Array<[ProgressStatus, string]> = [['review', 'Tekrar et'], ['learned', 'Öğrendim'], ['memorized', 'Ezberledim']];
 const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3000').replace(/\/$/, '');
 const colors = { bg: '#101913', card: '#19271f', line: '#2d3c32', text: '#f1f7f2', muted: '#a5b2a8', green: '#82d9a8', deep: '#214b37', lime: '#c8f16c', red: '#ff9a8d' };
 const privacyText = `GİZLİLİK VE AYDINLATMA METNİ\n\nTaslak — uygulamayı yayıma almadan önce köşeli parantezli alanları doldurun.\n\nVeri sorumlusu: [Ad soyad veya kurum unvanı]\nİletişim: [iletişim e-postası]\n\nHesap oluştururken ad, e-posta, telefon numarası ve şifre alınır. Şifrenin kendisi değil, bcrypt ile oluşturulmuş özeti saklanır. Seviye seçimin, öğrendiğin kelimeler ve eklediğin özel kelimeler hesabını ve ilerlemeni sunmak için işlenir. Oturum için güvenli, HttpOnly çerez (webde) ve cihazın güvenli deposu (mobilde) kullanılır. E-posta doğrulaması açıldığında tek kullanımlık doğrulama kodları kısa süreli saklanır ve kullanıldığında silinir.\n\nBilgiler kayıt ve kullanım ekranlarından doğrudan alınır. Amaçlar üyelik ve öğrenme hizmetini sunmak, ilerlemeyi saklamak ve hesap güvenliğini sağlamaktır. Uygulamayı işleten veri sorumlusu, her amaç için geçerli hukuki sebebi ve saklama sürelerini son yayımdan önce netleştirmelidir.\n\nVeriler PostgreSQL veritabanında tutulur. Uygulama bir sunucuda barındırılırsa sunucu/veritabanı sağlayıcısı; parola sıfırlama e-postası etkinleştirilirse SMTP sağlayıcısı verileri işleyebilir. Sağlayıcı adları, konumları ve yurt dışı aktarım durumu işletmeci tarafından eklenmelidir.\n\nKVKK’nın 11. maddesindeki hakların için yukarıdaki iletişim adresinden veri sorumlusuna başvurabilirsin. Veri sorumlusu kimliği, iletişim kanalı ve gerçek sağlayıcı bilgileri eklenmeden bu metin nihai değildir.`;
@@ -66,7 +68,8 @@ export default function App() {
   const [countryPicker, setCountryPicker] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
   const [words, setWords] = useState<Record<Level, Word[]>>({ A1: [], A2: [], B1: [], B2: [], C1: [], C2: [] });
-  const [learned, setLearned] = useState<Set<number>>(new Set());
+  const [statuses, setStatuses] = useState<Record<number, ProgressStatus>>({});
+  const pronunciationPlayer = useAudioPlayer(null);
   const [currentLevel, setCurrentLevel] = useState<Level>('A1');
   const [wordIndex, setWordIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -88,6 +91,7 @@ export default function App() {
   const palette = dark ? colors : { ...colors, bg: '#f4f7f2', card: '#ffffff', line: '#e0e8e0', text: '#19251f', muted: '#68756c', green: '#176b4b', deep: '#dff2e6' };
   const currentWords = words[currentLevel] || [];
   const currentWord = currentWords[wordIndex];
+  const learned = useMemo(() => new Set(Object.entries(statuses).filter(([, status]) => status === 'learned' || status === 'memorized').map(([id]) => Number(id))), [statuses]);
   const learnedAtLevel = currentWords.filter(word => learned.has(word.id)).length;
   const filteredCountries = useMemo(() => countries.filter(([, label, code]) => `${label} ${code}`.toLocaleLowerCase().includes(countrySearch.toLocaleLowerCase())), [countries, countrySearch]);
 
@@ -125,11 +129,11 @@ export default function App() {
         const result = await request<{ words: Word[] }>(`/words/${level}`);
         return [level, result.words] as const;
       })),
-      request<{ learned: Array<{ id: number }> }>('/progress'),
+      request<{ learned: Array<{ id: number; status?: ProgressStatus }> }>('/progress'),
     ]);
     const nextWords = Object.fromEntries(wordSets) as Record<Level, Word[]>;
     setWords(nextWords);
-    setLearned(new Set(progress.learned.map(item => Number(item.id))));
+    setStatuses(Object.fromEntries(progress.learned.map(item => [Number(item.id), item.status || 'learned'])) as Record<number, ProgressStatus>);
   }
 
   async function enterApp(nextUser: User, nextToken: string) {
@@ -193,7 +197,7 @@ export default function App() {
     try { await request('/auth/logout', { method: 'POST' }); } catch { /* Local token is still removed. */ }
     await SecureStore.deleteItemAsync('kelime-rotasi-token');
     await SecureStore.deleteItemAsync('kelime-rotasi-screen');
-    setToken(null); setUser(null); setWords({ A1: [], A2: [], B1: [], B2: [], C1: [], C2: [] }); setLearned(new Set()); setPage('auth');
+    setToken(null); setUser(null); setWords({ A1: [], A2: [], B1: [], B2: [], C1: [], C2: [] }); setStatuses({}); setPage('auth');
   }
 
   async function refreshWords(level = currentLevel) {
@@ -202,21 +206,18 @@ export default function App() {
     return result.words;
   }
 
-  async function speakEnglish(text: string) {
+  function speakEnglish(text: string) {
     try {
-      const voices = await Speech.getAvailableVoicesAsync();
-      const voice = voices.find(item => /^en(?:-|_|$)/i.test(item.language));
-      if (!voice) return;
-      await Speech.stop();
-      Speech.speak(text, { language: voice.language, voice: voice.identifier });
-    } catch { /* Keep pronunciation silent when the device has no English voice. */ }
+      pronunciationPlayer.replace({ uri: `${API_URL}/api/pronunciation?word=${encodeURIComponent(text)}` });
+      pronunciationPlayer.play();
+    } catch { /* Pronunciation failures stay quiet. */ }
   }
 
-  async function markLearned() {
+  async function saveProgress(status: ProgressStatus) {
     if (!currentWord) return;
     try {
-      await request(`/progress/${currentWord.id}`, { method: 'PUT' });
-      setLearned(previous => new Set(previous).add(currentWord.id));
+      await request(`/progress/${currentWord.id}`, { method: 'PUT', body: { status } });
+      setStatuses(previous => ({ ...previous, [currentWord.id]: status }));
       setRevealed(false);
       setWordIndex(index => Math.min(index + 1, currentWords.length - 1));
     } catch (error) { setMessage(error instanceof Error ? error.message : 'İlerleme kaydedilemedi.'); }
@@ -333,14 +334,20 @@ export default function App() {
             <View style={styles.wordReveal}><Text style={[styles.wordText, { color: palette.text }]}>{currentWord.word}</Text><Text style={[styles.translation, { color: palette.green }]}>{currentWord.translation}</Text>
               <View style={[styles.detailsBox, { borderTopColor: palette.line }]}><Text style={[styles.detailLabel, { color: palette.green }]}>AÇIKLAMA</Text><Text style={[styles.definition, { color: palette.text }]}>{currentWord.definition}</Text><Text style={[styles.detailLabel, { color: palette.green }]}>GERÇEK KULLANIM ÖRNEĞİ</Text><Text style={[styles.detailText, { color: palette.muted }]}>{currentWord.example}</Text><Text style={[styles.detailLabel, { color: palette.green }]}>EŞ ANLAMLILAR</Text><Text style={[styles.detailText, { color: palette.muted }]}>{currentWord.synonyms?.length ? currentWord.synonyms.join(', ') : 'Bu kelime için yakın eş anlamlı eklenmemiş.'}</Text></View>
             </View>
-            {actionButton(learned.has(currentWord.id) ? '✓ Öğrenildi' : 'Öğrendim', markLearned, true)}
+            <View style={styles.progressChoices}>{progressStatusOptions.map(([status, label]) => {
+              const selected = (statuses[currentWord.id] || 'review') === status;
+              return <Pressable key={status} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => saveProgress(status)} style={[styles.progressChoice, { borderColor: selected ? palette.green : palette.line, backgroundColor: selected ? palette.deep : palette.bg }]}><Text style={{ color: selected ? palette.green : palette.text, fontWeight: '800', fontSize: 12 }}>{label}</Text></Pressable>;
+            })}</View>
           </View> : null}
           <View style={styles.studyControls}><Pressable disabled={wordIndex === 0} onPress={() => { setWordIndex(index => Math.max(0, index - 1)); setRevealed(false); }} style={[styles.controlButton, { borderColor: palette.line, opacity: wordIndex === 0 ? 0.45 : 1 }]}><Text style={{ color: palette.text }}>← Önceki</Text></Pressable><Pressable onPress={() => { if (wordIndex < currentWords.length - 1) { setWordIndex(index => index + 1); setRevealed(false); } else setMessage('Bu seviyenin son kelimesi.'); }} style={[styles.controlButton, { backgroundColor: palette.green, borderColor: palette.green }]}><Text style={{ color: '#122017', fontWeight: '800' }}>Sonraki →</Text></Pressable></View>
           {message ? <Text style={[styles.message, { color: palette.red }]}>{message}</Text> : null}
           {actionButton('＋ Kendi kelimeni ekle', () => { setMessage(''); setCustomOpen(true); }, true)}
         </ScrollView>}
 
-        {page === 'learned' && <ScrollView contentContainerStyle={styles.pageContent}><View style={styles.rowBetween}><Pressable onPress={() => setPage('home')}><Text style={{ color: palette.green, fontWeight: '700' }}>← Ana sayfa</Text></Pressable>{actionButton('Kelime çalış', () => goToStudy(currentLevel))}</View><Text style={[styles.eyebrow, { color: palette.green, marginTop: 28 }]}>KİŞİSEL KELİME DEFTERİN</Text><Text style={[styles.heading, { color: palette.text }]}>Öğrendiklerim</Text><Text style={[styles.subtitle, { color: palette.muted }]}>{learned.size} kelime</Text>{levels.flatMap(level => words[level].filter(word => learned.has(word.id)).map(word => <View key={word.id} style={[styles.learnedItem, { backgroundColor: palette.card, borderColor: palette.line }]}><View><Text style={[styles.learnedWord, { color: palette.text }]}>{word.word}</Text><Text style={{ color: palette.muted }}>{level} · {word.translation}</Text></View><Text style={{ color: palette.green, fontWeight: '800' }}>✓</Text></View>))}{learned.size === 0 ? <Text style={[styles.emptyState, { color: palette.muted }]}>Henüz kelime öğrenmedin. Çalışma ekranında “Öğrendim” düğmesine dokun.</Text> : null}</ScrollView>}
+        {page === 'learned' && <ScrollView contentContainerStyle={styles.pageContent}><View style={styles.rowBetween}><Pressable onPress={() => setPage('home')}><Text style={{ color: palette.green, fontWeight: '700' }}>← Ana sayfa</Text></Pressable>{actionButton('Kelime çalış', () => goToStudy(currentLevel))}</View><Text style={[styles.eyebrow, { color: palette.green, marginTop: 28 }]}>KİŞİSEL KELİME DEFTERİN</Text><Text style={[styles.heading, { color: palette.text }]}>Kelime durumlarım</Text><Text style={[styles.subtitle, { color: palette.muted }]}>{learned.size} kelime öğrendim veya ezberledim</Text>{progressStatusOptions.map(([status, label]) => {
+          const items = levels.flatMap(level => words[level].filter(word => statuses[word.id] === status).map(word => ({ word, level })));
+          return <View key={status} style={[styles.statusGroup, { backgroundColor: palette.card, borderColor: palette.line }]}><View style={styles.rowBetween}><Text style={[styles.cardTitle, { color: palette.text }]}>{label}</Text><Text style={{ color: palette.green, fontWeight: '800' }}>{items.length}</Text></View>{items.length ? items.map(({ word, level }) => <View key={word.id} style={[styles.learnedItem, { backgroundColor: palette.bg, borderColor: palette.line }]}><View><Text style={[styles.learnedWord, { color: palette.text }]}>{word.word}</Text><Text style={{ color: palette.muted }}>{level} · {word.translation}</Text></View></View>) : <Text style={[styles.emptyState, { color: palette.muted, padding: 12 }]}>Bu listede henüz kelime yok.</Text>}</View>;
+        })}</ScrollView>}
 
         {page === 'forgot' && <ScrollView contentContainerStyle={styles.authContainer} keyboardShouldPersistTaps="handled"><View style={[styles.authPanel, { backgroundColor: palette.card, borderColor: palette.line }]}><Pressable onPress={() => { setPage('auth'); setResetToken(''); setMessage(''); setShowRegisterRedirect(false); }}><Text style={{ color: palette.green, fontWeight: '700' }}>← Girişe dön</Text></Pressable><Text style={[styles.authTitle, { color: palette.text }]}>{resetToken ? 'Yeni şifre belirle' : 'Şifreni sıfırla'}</Text><Text style={[styles.subtitle, { color: palette.muted }]}>{resetToken ? 'Yeni şifren en az 8 karakter olmalı.' : 'Hesabına bağlı e-posta adresine tek kullanımlık bağlantı gönderelim.'}</Text>{resetToken ? <>{input('Yeni şifre', resetPassword, setResetPassword, { secure: true })}{input('Yeni şifreyi tekrar yaz', resetAgain, setResetAgain, { secure: true })}{actionButton('Şifreyi güncelle', updatePassword, false, busy)}</> : <>{input('E-posta', forgotEmail, setForgotEmail, { keyboard: 'email-address', placeholder: 'ornek@email.com' })}{actionButton('Sıfırlama bağlantısı gönder', sendReset, false, busy)}</>}{message ? <Text style={[styles.message, { color: palette.red }]}>{message}</Text> : null}{showRegisterRedirect && !resetToken ? <View style={{ marginTop: 12 }}>{actionButton('Kayıt ol', () => { setEmail(forgotEmail.trim()); setPage('auth'); setAuthMode('register'); setMessage(''); setShowRegisterRedirect(false); }, true)}</View> : null}</View></ScrollView>}
 
@@ -363,6 +370,6 @@ const styles = StyleSheet.create({
   forgotLink: { alignSelf: 'flex-end', marginBottom: 14 }, termsRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginVertical: 11 }, checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1, alignItems: 'center', justifyContent: 'center' }, smallText: { flex: 1, fontSize: 12, lineHeight: 18 }, legalInline: { flexDirection: 'row', justifyContent: 'center', marginVertical: 14, fontSize: 12 },
   button: { minHeight: 47, backgroundColor: colors.green, borderRadius: 13, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 15, marginTop: 9 }, buttonText: { color: '#132119', fontWeight: '900', fontSize: 14 }, message: { fontSize: 13, lineHeight: 19, marginVertical: 10 },
   pageContent: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 40 }, topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, topActions: { flexDirection: 'row', alignItems: 'center', gap: 8 }, smallIcon: { width: 38, height: 38, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }, smallAction: { paddingHorizontal: 13, height: 38, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }, eyebrow: { fontSize: 10, fontWeight: '900', letterSpacing: 1.4, marginBottom: 8 }, heading: { fontSize: 29, fontWeight: '900', letterSpacing: -0.7 }, learnedTop: { borderWidth: 1, borderRadius: 13, padding: 14, marginTop: 22, flexDirection: 'row', justifyContent: 'space-between' }, levelsRow: { flexDirection: 'row', gap: 7, marginVertical: 19 }, levelCard: { minWidth: 54, padding: 9, borderWidth: 1, borderRadius: 12, alignItems: 'center', flex: 1 }, hero: { padding: 20, borderRadius: 23, marginTop: 3 }, heroTag: { fontSize: 10, fontWeight: '800', letterSpacing: 0.7 }, heroTitle: { fontSize: 23, fontWeight: '900', color: '#f5fff7', marginTop: 13 }, heroCopy: { fontSize: 13, lineHeight: 19, color: '#e0eee5', marginTop: 7, marginBottom: 5 }, progressCard: { padding: 16, borderWidth: 1, borderRadius: 18, marginVertical: 17 }, rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }, cardTitle: { fontSize: 15, fontWeight: '900' }, progressTrack: { height: 8, borderRadius: 8, overflow: 'hidden', marginVertical: 12 }, progressFill: { height: 8, borderRadius: 8, backgroundColor: colors.green },
-  wordCard: { padding: 19, borderWidth: 1, borderRadius: 23, minHeight: 390, justifyContent: 'space-between', marginTop: 18 }, soundButton: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }, wordReveal: { alignItems: 'center', paddingVertical: 35 }, wordText: { fontSize: 43, fontWeight: '900', textAlign: 'center' }, translation: { fontSize: 17, fontWeight: '800', marginTop: 10, textAlign: 'center' }, detailsBox: { width: '100%', borderTopWidth: 1, marginTop: 20, paddingTop: 16 }, definition: { textAlign: 'left', fontSize: 14, lineHeight: 21 }, detailLabel: { alignSelf: 'flex-start', fontSize: 10, fontWeight: '900', letterSpacing: 0.8, marginTop: 13 }, detailText: { alignSelf: 'flex-start', textAlign: 'left', fontSize: 13, lineHeight: 19, marginTop: 4 }, studyControls: { flexDirection: 'row', justifyContent: 'space-between', gap: 9, marginVertical: 15 }, controlButton: { minHeight: 44, paddingHorizontal: 13, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  learnedItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: 13, borderWidth: 1, marginTop: 9 }, learnedWord: { fontSize: 15, fontWeight: '900', marginBottom: 4 }, emptyState: { padding: 24, textAlign: 'center', lineHeight: 22 }, legalText: { fontSize: 14, lineHeight: 23, marginTop: 20 }, modalBackdrop: { flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end', padding: 14 }, modalCard: { maxHeight: '80%', padding: 18, borderRadius: 22 }, modalScroll: { maxHeight: '92%', padding: 18, borderRadius: 22 }, countrySearch: { borderWidth: 1, borderRadius: 10, marginVertical: 12, paddingHorizontal: 12 }, countryRow: { paddingVertical: 13, borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-between' },
+  wordCard: { padding: 19, borderWidth: 1, borderRadius: 23, minHeight: 390, justifyContent: 'space-between', marginTop: 18 }, soundButton: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }, wordReveal: { alignItems: 'center', paddingVertical: 35 }, wordText: { fontSize: 43, fontWeight: '900', textAlign: 'center' }, translation: { fontSize: 17, fontWeight: '800', marginTop: 10, textAlign: 'center' }, detailsBox: { width: '100%', borderTopWidth: 1, marginTop: 20, paddingTop: 16 }, definition: { textAlign: 'left', fontSize: 14, lineHeight: 21 }, detailLabel: { alignSelf: 'flex-start', fontSize: 10, fontWeight: '900', letterSpacing: 0.8, marginTop: 13 }, detailText: { alignSelf: 'flex-start', textAlign: 'left', fontSize: 13, lineHeight: 19, marginTop: 4 }, progressChoices: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16 }, progressChoice: { paddingVertical: 10, paddingHorizontal: 11, borderWidth: 1, borderRadius: 11 }, studyControls: { flexDirection: 'row', justifyContent: 'space-between', gap: 9, marginVertical: 15 }, controlButton: { minHeight: 44, paddingHorizontal: 13, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  statusGroup: { padding: 14, borderRadius: 16, borderWidth: 1, marginTop: 12 }, learnedItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: 13, borderWidth: 1, marginTop: 9 }, learnedWord: { fontSize: 15, fontWeight: '900', marginBottom: 4 }, emptyState: { padding: 24, textAlign: 'center', lineHeight: 22 }, legalText: { fontSize: 14, lineHeight: 23, marginTop: 20 }, modalBackdrop: { flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end', padding: 14 }, modalCard: { maxHeight: '80%', padding: 18, borderRadius: 22 }, modalScroll: { maxHeight: '92%', padding: 18, borderRadius: 22 }, countrySearch: { borderWidth: 1, borderRadius: 10, marginVertical: 12, paddingHorizontal: 12 }, countryRow: { paddingVertical: 13, borderBottomColor: colors.line, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-between' },
 });

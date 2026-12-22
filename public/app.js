@@ -1,10 +1,12 @@
 const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const levelNames = ['Başlangıç', 'Temel', 'Orta altı', 'Orta üstü', 'İleri', 'Yetkin'];
 const $ = id => document.getElementById(id);
-const state = { user: null, page: 'dashboard', currentLevel: 'A1', index: 0, revealed: false, words: {}, learned: new Set() };
+const state = { user: null, page: 'dashboard', currentLevel: 'A1', index: 0, revealed: false, words: {}, learned: new Set(), statuses: new Map() };
 const screenStorageKey = 'kelimerotasi_screen_v1';
+const progressStatuses = { review: 'Tekrar et', learned: 'Öğrendim', memorized: 'Ezberledim' };
 let pendingChallenge = null;
 let verificationReturnMode = 'login';
+let activePronunciationAudio = null;
 
 function storageGet(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -150,7 +152,8 @@ async function loadUserData() {
     api('/progress')
   ]);
   state.words = Object.fromEntries(levels.map((level, index) => [level, wordResults[index].words]));
-  state.learned = new Set(progress.learned.map(item => String(item.id)));
+  state.statuses = new Map(progress.learned.map(item => [String(item.id), item.status || 'learned']));
+  state.learned = new Set([...state.statuses].filter(([, status]) => status === 'learned' || status === 'memorized').map(([id]) => id));
   renderDashboard();
 }
 
@@ -241,7 +244,6 @@ function renderStudy() {
   }
   state.index = Math.max(0, Math.min(state.index, words.length - 1));
   const word = words[state.index];
-  const isLearned = state.learned.has(String(word.id));
   $('studyHeading').textContent = `${state.currentLevel} kelimeleri`;
   $('studyLevel').textContent = `${state.currentLevel} · ${String(state.index + 1).padStart(2, '0')}`;
   $('studyWord').textContent = word.word;
@@ -251,61 +253,59 @@ function renderStudy() {
   $('wordSynonyms').textContent = Array.isArray(word.synonyms) && word.synonyms.length ? word.synonyms.join(', ') : 'Bu kelime için yakın eş anlamlı eklenmemiş.';
   $('wordInfo').classList.remove('hidden');
   $('studyMeaning').classList.remove('hidden');
-  $('markLearned').textContent = isLearned ? '✓ Öğrenildi' : 'Öğrendim ✓';
-  $('markLearned').classList.toggle('done', isLearned);
-  $('studyProgress').textContent = `${state.learned.size} kelime öğrenildi`;
+  document.querySelectorAll('[data-progress-status]').forEach(button => {
+    const selected = (state.statuses.get(String(word.id)) || 'review') === button.dataset.progressStatus;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  const memorizedCount = [...state.statuses.values()].filter(status => status === 'memorized').length;
+  const reviewCount = [...state.statuses.values()].filter(status => status === 'review').length;
+  const learnedOnlyCount = [...state.statuses.values()].filter(status => status === 'learned').length;
+  $('studyProgress').textContent = `${reviewCount} tekrar · ${learnedOnlyCount} öğrendim · ${memorizedCount} ezberlendi`;
   $('prevWord').disabled = state.index === 0;
   $('prevWord').style.opacity = state.index === 0 ? '.45' : '1';
   $('nextWord').textContent = 'Sonraki kelime →';
 }
 
 function renderLearned() {
-  const list = [];
-  for (const level of levels) {
-    for (const word of wordsFor(level)) if (state.learned.has(String(word.id))) list.push(word);
-  }
-  $('totalLearned').textContent = list.length;
-  $('learnedTopCount').textContent = list.length;
-  $('learnedList').innerHTML = list.length
-    ? list.map(word => `<div class="learned-item"><div><strong>${escapeHtml(word.word)}</strong><small>${word.level} · ${escapeHtml(word.translation)}</small></div><span>✓</span></div>`).join('')
-    : '<div class="empty-list">Henüz kelime eklemedin. Çalışma sayfasında “Öğrendim” düğmesine bastığında kelimelerin burada görünür.</div>';
+  const groups = Object.entries(progressStatuses).map(([status, label]) => {
+    const items = levels.flatMap(level => wordsFor(level).filter(word => state.statuses.get(String(word.id)) === status));
+    return `<section class="status-group"><div class="status-group-head"><h2>${label}</h2><span>${items.length}</span></div>${items.length
+      ? items.map(word => `<div class="learned-item"><div><strong>${escapeHtml(word.word)}</strong><small>${word.level} · ${escapeHtml(word.translation)}</small></div></div>`).join('')
+      : '<p class="status-empty">Bu listede henüz kelime yok.</p>'}</section>`;
+  });
+  $('totalLearned').textContent = state.learned.size;
+  $('learnedTopCount').textContent = state.learned.size;
+  $('learnedList').innerHTML = groups.join('');
 }
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 }
 
-async function saveLearned() {
+async function saveProgress(status) {
   const word = wordsFor(state.currentLevel)[state.index];
   if (!word) return;
   try {
-    await api(`/progress/${word.id}`, { method: 'PUT' });
-    state.learned.add(String(word.id));
+    await api(`/progress/${word.id}`, { method: 'PUT', body: JSON.stringify({ status }) });
+    state.statuses.set(String(word.id), status);
+    if (status === 'review') state.learned.delete(String(word.id));
+    else state.learned.add(String(word.id));
     if (state.index < wordsFor(state.currentLevel).length - 1) state.index++;
     state.revealed = false;
     saveScreen();
     renderDashboard();
-    notify('Kelime öğrenilenler listene eklendi.');
+    notify(`${progressStatuses[status]} olarak kaydedildi.`);
   } catch (error) { notify(error.message); }
 }
 
-async function speakEnglish(text) {
-  if (!('speechSynthesis' in window)) return notify('Tarayıcı sesli okumayı desteklemiyor.');
-  let voices = speechSynthesis.getVoices();
-  if (!voices.length) {
-    await new Promise(resolve => {
-      const timer = setTimeout(resolve, 700);
-      speechSynthesis.addEventListener('voiceschanged', () => { clearTimeout(timer); resolve(); }, { once: true });
-    });
-    voices = speechSynthesis.getVoices();
+function speakEnglish(text) {
+  if (activePronunciationAudio) {
+    activePronunciationAudio.pause();
+    activePronunciationAudio.currentTime = 0;
   }
-  const voice = voices.find(item => /^en(?:-|_|$)/i.test(item.lang));
-  if (!voice) return;
-  speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = voice.lang;
-  utterance.voice = voice;
-  speechSynthesis.speak(utterance);
+  activePronunciationAudio = new Audio(`api/pronunciation?word=${encodeURIComponent(text)}`);
+  activePronunciationAudio.play().catch(() => {});
 }
 
 async function register() {
@@ -398,6 +398,7 @@ async function logout() {
   state.user = null;
   state.words = {};
   state.learned.clear();
+  state.statuses.clear();
   state.page = 'dashboard';
   storageRemove(screenStorageKey);
   history.replaceState(history.state, '', location.pathname);
@@ -463,7 +464,9 @@ function wireEvents() {
   $('learnedBack').onclick = () => showPage('dashboard');
   $('studyToLearned').onclick = () => showPage('learnedView');
   $('learnedPractice').onclick = () => showPage('studyView');
-  $('markLearned').onclick = saveLearned;
+  document.querySelectorAll('[data-progress-status]').forEach(button => {
+    button.onclick = () => saveProgress(button.dataset.progressStatus);
+  });
   $('nextWord').onclick = () => {
     if (state.index < wordsFor(state.currentLevel).length - 1) { state.index++; state.revealed = false; saveScreen(); renderStudy(); }
     else {

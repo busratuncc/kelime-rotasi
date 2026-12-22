@@ -39,9 +39,16 @@ async function initDatabase() {
     CREATE TABLE IF NOT EXISTS progress (
       user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       word_id BIGINT NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+      status TEXT NOT NULL DEFAULT 'learned' CHECK (status IN ('review','learned','memorized')),
       learned_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       PRIMARY KEY (user_id, word_id)
     );
+    ALTER TABLE progress ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'learned';
+    DO $$ BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'progress_status_check') THEN
+        ALTER TABLE progress ADD CONSTRAINT progress_status_check CHECK (status IN ('review','learned','memorized'));
+      END IF;
+    END $$;
     CREATE TABLE IF NOT EXISTS password_reset_tokens (
       id BIGSERIAL PRIMARY KEY,
       user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

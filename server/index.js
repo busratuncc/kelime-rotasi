@@ -7,7 +7,12 @@ const jwt = require('jsonwebtoken');
 const helmet = require('helmet');
 const nodemailer = require('nodemailer');
 const { rateLimit } = require('express-rate-limit');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
 const { pool, initDatabase } = require('./database');
+const execFileAsync = promisify(execFile);
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -43,6 +48,7 @@ app.use(express.static(path.join(__dirname, '..', 'public'), {
 
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false });
 const resetLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false });
+const pronunciationLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false });
 const cookieOptions = {
   httpOnly: true,
   sameSite: 'lax',
@@ -139,6 +145,22 @@ app.get('/api/health', async (_req, res, next) => {
     await pool.query('SELECT 1');
     res.json({ ok: true });
   } catch (error) { next(error); }
+});
+
+app.get('/api/pronunciation', pronunciationLimiter, async (req, res, next) => {
+  const word = String(req.query.word || '').trim();
+  if (!/^[a-z][a-z' -]{0,99}$/i.test(word) || !/[a-z]/i.test(word)) {
+    return res.status(400).json({ error: 'İngilizce kelime geçersiz.' });
+  }
+  let directory;
+  try {
+    directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kelime-rotasi-tts-'));
+    const audioPath = path.join(directory, 'pronunciation.wav');
+    await execFileAsync('espeak-ng', ['-v', 'en-us', '-s', '145', '-w', audioPath, word], { timeout: 8000, maxBuffer: 1024 * 1024 });
+    const audio = await fs.readFile(audioPath);
+    res.type('wav').set('Cache-Control', 'public, max-age=86400').send(audio);
+  } catch (error) { next(error); }
+  finally { if (directory) await fs.rm(directory, { recursive: true, force: true }).catch(() => {}); }
 });
 
 app.post('/api/auth/register', authLimiter, async (req, res, next) => {
@@ -414,7 +436,7 @@ app.post('/api/words', requireUser, async (req, res, next) => {
 app.get('/api/progress', requireUser, async (req, res, next) => {
   try {
     const result = await pool.query(
-      `SELECT w.id, w.level, w.word, w.translation, w.definition, w.example, w.synonyms, p.learned_at AS "learnedAt"
+      `SELECT w.id, w.level, w.word, w.translation, w.definition, w.example, w.synonyms, p.status, p.learned_at AS "learnedAt"
        FROM progress p JOIN words w ON w.id = p.word_id
        WHERE p.user_id = $1 ORDER BY p.learned_at DESC`,
       [req.user.id]
@@ -425,13 +447,15 @@ app.get('/api/progress', requireUser, async (req, res, next) => {
 
 app.put('/api/progress/:wordId', requireUser, async (req, res, next) => {
   try {
+    const status = String(req.body.status || 'learned');
+    if (!['review', 'learned', 'memorized'].includes(status)) return res.status(400).json({ error: 'Kelime durumu geçersiz.' });
     const result = await pool.query(
-      `INSERT INTO progress (user_id, word_id)
-       SELECT $1, id FROM words
+      `INSERT INTO progress (user_id, word_id, status)
+       SELECT $1, id, $3 FROM words
        WHERE id = $2 AND (owner_id IS NULL OR owner_id = $1)
-       ON CONFLICT (user_id, word_id) DO UPDATE SET learned_at = now()
-       RETURNING word_id, learned_at AS "learnedAt"`,
-      [req.user.id, req.params.wordId]
+       ON CONFLICT (user_id, word_id) DO UPDATE SET status = EXCLUDED.status, learned_at = now()
+       RETURNING word_id, status, learned_at AS "learnedAt"`,
+      [req.user.id, req.params.wordId, status]
     );
     if (!result.rowCount) return res.status(404).json({ error: 'Kelime bulunamadı.' });
     res.json({ learned: result.rows[0] });
