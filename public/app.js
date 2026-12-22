@@ -240,7 +240,6 @@ function renderStudy() {
   $('wordSynonyms').textContent = Array.isArray(word.synonyms) && word.synonyms.length ? word.synonyms.join(', ') : 'Bu kelime için yakın eş anlamlı eklenmemiş.';
   $('wordInfo').classList.remove('hidden');
   $('studyMeaning').classList.remove('hidden');
-  $('studyHint').classList.add('hidden');
   $('markLearned').textContent = isLearned ? '✓ Öğrenildi' : 'Öğrendim ✓';
   $('markLearned').classList.toggle('done', isLearned);
   $('studyProgress').textContent = `${state.learned.size} kelime öğrenildi`;
