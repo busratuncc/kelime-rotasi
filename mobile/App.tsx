@@ -77,6 +77,7 @@ export default function App() {
   const [customExample, setCustomExample] = useState('');
   const [customSynonyms, setCustomSynonyms] = useState('');
   const [forgotEmail, setForgotEmail] = useState('');
+  const [showRegisterRedirect, setShowRegisterRedirect] = useState(false);
   const [resetToken, setResetToken] = useState('');
   const [resetPassword, setResetPassword] = useState('');
   const [resetAgain, setResetAgain] = useState('');
@@ -229,10 +230,11 @@ export default function App() {
   }
 
   async function sendReset() {
-    setBusy(true); setMessage('');
+    setBusy(true); setMessage(''); setShowRegisterRedirect(false);
     try {
-      const result = await request<{ message: string }>('/auth/forgot-password', { method: 'POST', nativeAuth: true, body: { email: forgotEmail.trim() } });
+      const result = await request<{ accountExists: boolean; message: string }>('/auth/forgot-password', { method: 'POST', nativeAuth: true, body: { email: forgotEmail.trim() } });
       setMessage(result.message);
+      setShowRegisterRedirect(!result.accountExists);
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Sıfırlama e-postası gönderilemedi.'); }
     finally { setBusy(false); }
   }
@@ -330,7 +332,7 @@ export default function App() {
 
         {page === 'learned' && <ScrollView contentContainerStyle={styles.pageContent}><View style={styles.rowBetween}><Pressable onPress={() => setPage('home')}><Text style={{ color: palette.green, fontWeight: '700' }}>← Ana sayfa</Text></Pressable>{actionButton('Kelime çalış', () => goToStudy(currentLevel))}</View><Text style={[styles.eyebrow, { color: palette.green, marginTop: 28 }]}>KİŞİSEL KELİME DEFTERİN</Text><Text style={[styles.heading, { color: palette.text }]}>Öğrendiklerim</Text><Text style={[styles.subtitle, { color: palette.muted }]}>{learned.size} kelime</Text>{levels.flatMap(level => words[level].filter(word => learned.has(word.id)).map(word => <View key={word.id} style={[styles.learnedItem, { backgroundColor: palette.card, borderColor: palette.line }]}><View><Text style={[styles.learnedWord, { color: palette.text }]}>{word.word}</Text><Text style={{ color: palette.muted }}>{level} · {word.translation}</Text></View><Text style={{ color: palette.green, fontWeight: '800' }}>✓</Text></View>))}{learned.size === 0 ? <Text style={[styles.emptyState, { color: palette.muted }]}>Henüz kelime öğrenmedin. Çalışma ekranında “Öğrendim” düğmesine dokun.</Text> : null}</ScrollView>}
 
-        {page === 'forgot' && <ScrollView contentContainerStyle={styles.authContainer} keyboardShouldPersistTaps="handled"><View style={[styles.authPanel, { backgroundColor: palette.card, borderColor: palette.line }]}><Pressable onPress={() => { setPage('auth'); setResetToken(''); setMessage(''); }}><Text style={{ color: palette.green, fontWeight: '700' }}>← Girişe dön</Text></Pressable><Text style={[styles.authTitle, { color: palette.text }]}>{resetToken ? 'Yeni şifre belirle' : 'Şifreni sıfırla'}</Text><Text style={[styles.subtitle, { color: palette.muted }]}>{resetToken ? 'Yeni şifren en az 8 karakter olmalı.' : 'Hesabına bağlı e-posta adresine tek kullanımlık bağlantı gönderelim.'}</Text>{resetToken ? <>{input('Yeni şifre', resetPassword, setResetPassword, { secure: true })}{input('Yeni şifreyi tekrar yaz', resetAgain, setResetAgain, { secure: true })}{actionButton('Şifreyi güncelle', updatePassword, false, busy)}</> : <>{input('E-posta', forgotEmail, setForgotEmail, { keyboard: 'email-address', placeholder: 'ornek@email.com' })}{actionButton('Sıfırlama bağlantısı gönder', sendReset, false, busy)}</>}{message ? <Text style={[styles.message, { color: palette.red }]}>{message}</Text> : null}</View></ScrollView>}
+        {page === 'forgot' && <ScrollView contentContainerStyle={styles.authContainer} keyboardShouldPersistTaps="handled"><View style={[styles.authPanel, { backgroundColor: palette.card, borderColor: palette.line }]}><Pressable onPress={() => { setPage('auth'); setResetToken(''); setMessage(''); setShowRegisterRedirect(false); }}><Text style={{ color: palette.green, fontWeight: '700' }}>← Girişe dön</Text></Pressable><Text style={[styles.authTitle, { color: palette.text }]}>{resetToken ? 'Yeni şifre belirle' : 'Şifreni sıfırla'}</Text><Text style={[styles.subtitle, { color: palette.muted }]}>{resetToken ? 'Yeni şifren en az 8 karakter olmalı.' : 'Hesabına bağlı e-posta adresine tek kullanımlık bağlantı gönderelim.'}</Text>{resetToken ? <>{input('Yeni şifre', resetPassword, setResetPassword, { secure: true })}{input('Yeni şifreyi tekrar yaz', resetAgain, setResetAgain, { secure: true })}{actionButton('Şifreyi güncelle', updatePassword, false, busy)}</> : <>{input('E-posta', forgotEmail, setForgotEmail, { keyboard: 'email-address', placeholder: 'ornek@email.com' })}{actionButton('Sıfırlama bağlantısı gönder', sendReset, false, busy)}</>}{message ? <Text style={[styles.message, { color: palette.red }]}>{message}</Text> : null}{showRegisterRedirect && !resetToken ? <View style={{ marginTop: 12 }}>{actionButton('Kayıt ol', () => { setEmail(forgotEmail.trim()); setPage('auth'); setAuthMode('register'); setMessage(''); setShowRegisterRedirect(false); }, true)}</View> : null}</View></ScrollView>}
 
         {(page === 'privacy' || page === 'terms') && <ScrollView contentContainerStyle={styles.pageContent}><Pressable onPress={() => setPage(authMode === 'register' ? 'auth' : 'auth')}><Text style={{ color: palette.green, fontWeight: '700' }}>← Geri</Text></Pressable><Text style={[styles.heading, { color: palette.text, marginTop: 24 }]}>{page === 'privacy' ? 'Gizlilik ve Aydınlatma' : 'Kullanım Koşulları'}</Text><Text style={[styles.legalText, { color: palette.muted }]}>{page === 'privacy' ? privacyText : termsText}</Text></ScrollView>}
       </KeyboardAvoidingView>

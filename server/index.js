@@ -297,11 +297,16 @@ app.post('/api/auth/forgot-password', resetLimiter, async (req, res, next) => {
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Geçerli bir e-posta yaz.' });
+    const found = await pool.query('SELECT id, email FROM users WHERE email = $1', [email]);
+    if (!found.rowCount) {
+      return res.json({
+        accountExists: false,
+        message: 'Bu e-posta ile hesap bulamadık. Kayıt olmak için aşağıdaki düğmeyi kullan.'
+      });
+    }
+
     const mailer = makeMailer();
     if (!mailer) return res.status(503).json({ error: 'Parola sıfırlama e-postası henüz yapılandırılmadı. Uygulama yöneticisi SMTP ayarlarını eklemeli.' });
-
-    const found = await pool.query('SELECT id, email FROM users WHERE email = $1', [email]);
-    if (!found.rowCount) return res.json({ message: 'Bu e-posta kayıtlıysa sıfırlama bağlantısı gönderildi.' });
 
     const rawToken = crypto.randomBytes(32).toString('base64url');
     const tokenHash = hashResetToken(rawToken);
@@ -328,7 +333,7 @@ app.post('/api/auth/forgot-password', resetLimiter, async (req, res, next) => {
       console.error('Parola sıfırlama e-postası gönderilemedi:', error.message);
       return res.status(503).json({ error: 'Sıfırlama e-postası gönderilemedi. E-posta ayarlarını kontrol edip tekrar dene.' });
     }
-    res.json({ message: 'Bu e-posta kayıtlıysa sıfırlama bağlantısı gönderildi.' });
+    res.json({ accountExists: true, message: 'Sıfırlama bağlantısını e-posta adresine gönderdik.' });
   } catch (error) { next(error); }
 });
 

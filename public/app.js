@@ -68,6 +68,7 @@ function showForgot(token = '') {
   for (const id of ['authView', 'dashboard', 'studyView', 'learnedView']) $(id).classList.add('hidden');
   $('forgotView').classList.remove('hidden');
   $('resetNotice').textContent = '';
+  $('forgotRegisterBtn').classList.add('hidden');
   const isReset = Boolean(token);
   $('forgotRequest').classList.toggle('hidden', isReset);
   $('resetPanel').classList.toggle('hidden', !isReset);
@@ -296,9 +297,11 @@ async function sendResetLink() {
   const button = $('sendResetBtn');
   button.disabled = true;
   $('resetNotice').textContent = '';
+  $('forgotRegisterBtn').classList.add('hidden');
   try {
     const result = await api('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email: $('forgotEmail').value.trim() }) });
     $('resetNotice').textContent = result.message;
+    if (!result.accountExists) $('forgotRegisterBtn').classList.remove('hidden');
   } catch (error) { $('resetNotice').textContent = error.message; }
   finally { button.disabled = false; }
 }
@@ -405,6 +408,10 @@ function wireEvents() {
   $('forgotLink').onclick = event => { event.preventDefault(); showForgot(); };
   $('backFromForgot').onclick = () => { history.replaceState({}, '', './'); showAuth('login'); };
   $('sendResetBtn').onclick = sendResetLink;
+  $('forgotRegisterBtn').onclick = () => {
+    $('regEmail').value = $('forgotEmail').value.trim();
+    showAuth('register');
+  };
   $('resetBtn').onclick = resetPassword;
   $('closeLegal').onclick = () => $('legalDialog').close();
   $('legalPrivacyTab').onclick = () => showLegal('privacy');
