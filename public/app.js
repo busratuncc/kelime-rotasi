@@ -3,6 +3,8 @@ const levelNames = ['Başlangıç', 'Temel', 'Orta altı', 'Orta üstü', 'İler
 const $ = id => document.getElementById(id);
 const state = { user: null, page: 'dashboard', currentLevel: 'A1', index: 0, revealed: false, words: {}, learned: new Set() };
 const screenStorageKey = 'kelimerotasi_screen_v1';
+let pendingChallenge = null;
+let verificationReturnMode = 'login';
 
 function storageGet(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -41,10 +43,25 @@ function notify(message) {
 function showAuth(mode = 'login') {
   $('authView').classList.remove('hidden');
   for (const id of ['dashboard', 'studyView', 'learnedView', 'forgotView']) $(id).classList.add('hidden');
+  $('emailVerifyPanel').classList.add('hidden');
+  document.querySelector('.auth-tabs').classList.remove('hidden');
   $('profileBtn').classList.add('hidden');
   $('logoutBtn').classList.add('hidden');
   $('learnedTop').classList.add('hidden');
   switchAuth(mode);
+}
+
+function showEmailVerification(result, mode) {
+  pendingChallenge = { id: result.challengeId, email: result.email };
+  verificationReturnMode = mode;
+  $('loginForm').classList.add('hidden');
+  $('registerForm').classList.add('hidden');
+  $('emailVerifyPanel').classList.remove('hidden');
+  document.querySelector('.auth-tabs').classList.add('hidden');
+  $('emailVerifyCode').value = '';
+  $('emailVerifyNotice').textContent = '';
+  $('emailVerifyHint').textContent = `${result.email} adresine gönderilen 6 haneli kodu yaz.`;
+  $('emailVerifyCode').focus();
 }
 
 function showForgot(token = '') {
@@ -269,7 +286,8 @@ async function register() {
       level: $('startLevel').value,
       termsAccepted: $('termsAgree').checked
     }) });
-    await startSession(result.user);
+    if (result.verificationRequired) showEmailVerification(result, 'register');
+    else await startSession(result.user);
   } catch (error) { notify(error.message); }
   finally { button.disabled = false; }
 }
@@ -305,8 +323,35 @@ async function login() {
   button.disabled = true;
   try {
     const result = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: $('loginEmail').value.trim(), password: $('loginPassword').value }) });
-    await startSession(result.user);
+    if (result.verificationRequired) showEmailVerification(result, 'login');
+    else await startSession(result.user);
   } catch (error) { notify(error.message); }
+  finally { button.disabled = false; }
+}
+
+async function verifyEmail() {
+  if (!pendingChallenge) return notify('Doğrulama isteği bulunamadı. Baştan giriş yap.');
+  const button = $('verifyEmailBtn');
+  button.disabled = true;
+  $('emailVerifyNotice').textContent = '';
+  try {
+    const result = await api('/auth/verify-email', { method: 'POST', body: JSON.stringify({ challengeId: pendingChallenge.id, code: $('emailVerifyCode').value.trim() }) });
+    pendingChallenge = null;
+    await startSession(result.user);
+  } catch (error) { $('emailVerifyNotice').textContent = error.message; }
+  finally { button.disabled = false; }
+}
+
+async function resendEmailVerification() {
+  if (!pendingChallenge) return notify('Doğrulama isteği bulunamadı. Baştan giriş yap.');
+  const button = $('resendVerificationBtn');
+  button.disabled = true;
+  try {
+    const result = await api('/auth/resend-verification', { method: 'POST', body: JSON.stringify({ challengeId: pendingChallenge.id }) });
+    pendingChallenge = { id: result.challengeId, email: result.email };
+    $('emailVerifyCode').value = '';
+    $('emailVerifyNotice').textContent = 'Yeni doğrulama kodu gönderildi.';
+  } catch (error) { $('emailVerifyNotice').textContent = error.message; }
   finally { button.disabled = false; }
 }
 
@@ -353,6 +398,10 @@ function wireEvents() {
   $('goRegister').onclick = event => { event.preventDefault(); switchAuth('register'); };
   $('loginBtn').onclick = login;
   $('registerBtn').onclick = register;
+  $('verifyEmailBtn').onclick = verifyEmail;
+  $('resendVerificationBtn').onclick = resendEmailVerification;
+  $('emailVerifyBack').onclick = () => { pendingChallenge = null; showAuth(verificationReturnMode); };
+  $('emailVerifyCode').oninput = event => { event.target.value = event.target.value.replace(/\D/g, '').slice(0, 6); };
   $('forgotLink').onclick = event => { event.preventDefault(); showForgot(); };
   $('backFromForgot').onclick = () => { history.replaceState({}, '', './'); showAuth('login'); };
   $('sendResetBtn').onclick = sendResetLink;

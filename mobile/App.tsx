@@ -20,7 +20,7 @@ import {
 } from 'react-native';
 
 type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
-type Page = 'auth' | 'home' | 'study' | 'learned' | 'forgot' | 'privacy' | 'terms';
+type Page = 'auth' | 'verify' | 'home' | 'study' | 'learned' | 'forgot' | 'privacy' | 'terms';
 type User = { id: number; name: string; email: string; phone: string; startLevel: Level };
 type Word = { id: number; level: Level; word: string; translation: string; definition: string; example: string; synonyms: string[] };
 type Country = [string, string, string];
@@ -29,7 +29,7 @@ const levels: Level[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const levelNames = ['Başlangıç', 'Temel', 'Orta altı', 'Orta üstü', 'İleri', 'Yetkin'];
 const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3000').replace(/\/$/, '');
 const colors = { bg: '#101913', card: '#19271f', line: '#2d3c32', text: '#f1f7f2', muted: '#a5b2a8', green: '#82d9a8', deep: '#214b37', lime: '#c8f16c', red: '#ff9a8d' };
-const privacyText = `GİZLİLİK VE AYDINLATMA METNİ\n\nTaslak — uygulamayı yayıma almadan önce köşeli parantezli alanları doldurun.\n\nVeri sorumlusu: [Ad soyad veya kurum unvanı]\nİletişim: [iletişim e-postası]\n\nHesap oluştururken ad, e-posta, telefon numarası ve şifre alınır. Şifrenin kendisi değil, bcrypt ile oluşturulmuş özeti saklanır. Seviye seçimin, öğrendiğin kelimeler ve eklediğin özel kelimeler hesabını ve ilerlemeni sunmak için işlenir. Oturum için güvenli, HttpOnly çerez (webde) ve cihazın güvenli deposu (mobilde) kullanılır.\n\nBilgiler kayıt ve kullanım ekranlarından doğrudan alınır. Amaçlar üyelik ve öğrenme hizmetini sunmak, ilerlemeyi saklamak ve hesap güvenliğini sağlamaktır. Uygulamayı işleten veri sorumlusu, her amaç için geçerli hukuki sebebi ve saklama sürelerini son yayımdan önce netleştirmelidir.\n\nVeriler PostgreSQL veritabanında tutulur. Uygulama bir sunucuda barındırılırsa sunucu/veritabanı sağlayıcısı; parola sıfırlama e-postası etkinleştirilirse SMTP sağlayıcısı verileri işleyebilir. Sağlayıcı adları, konumları ve yurt dışı aktarım durumu işletmeci tarafından eklenmelidir.\n\nKVKK’nın 11. maddesindeki hakların için yukarıdaki iletişim adresinden veri sorumlusuna başvurabilirsin. Veri sorumlusu kimliği, iletişim kanalı ve gerçek sağlayıcı bilgileri eklenmeden bu metin nihai değildir.`;
+const privacyText = `GİZLİLİK VE AYDINLATMA METNİ\n\nTaslak — uygulamayı yayıma almadan önce köşeli parantezli alanları doldurun.\n\nVeri sorumlusu: [Ad soyad veya kurum unvanı]\nİletişim: [iletişim e-postası]\n\nHesap oluştururken ad, e-posta, telefon numarası ve şifre alınır. Şifrenin kendisi değil, bcrypt ile oluşturulmuş özeti saklanır. Seviye seçimin, öğrendiğin kelimeler ve eklediğin özel kelimeler hesabını ve ilerlemeni sunmak için işlenir. Oturum için güvenli, HttpOnly çerez (webde) ve cihazın güvenli deposu (mobilde) kullanılır. E-posta doğrulaması açıldığında tek kullanımlık doğrulama kodları kısa süreli saklanır ve kullanıldığında silinir.\n\nBilgiler kayıt ve kullanım ekranlarından doğrudan alınır. Amaçlar üyelik ve öğrenme hizmetini sunmak, ilerlemeyi saklamak ve hesap güvenliğini sağlamaktır. Uygulamayı işleten veri sorumlusu, her amaç için geçerli hukuki sebebi ve saklama sürelerini son yayımdan önce netleştirmelidir.\n\nVeriler PostgreSQL veritabanında tutulur. Uygulama bir sunucuda barındırılırsa sunucu/veritabanı sağlayıcısı; parola sıfırlama e-postası etkinleştirilirse SMTP sağlayıcısı verileri işleyebilir. Sağlayıcı adları, konumları ve yurt dışı aktarım durumu işletmeci tarafından eklenmelidir.\n\nKVKK’nın 11. maddesindeki hakların için yukarıdaki iletişim adresinden veri sorumlusuna başvurabilirsin. Veri sorumlusu kimliği, iletişim kanalı ve gerçek sağlayıcı bilgileri eklenmeden bu metin nihai değildir.`;
 const termsText = `KULLANIM KOŞULLARI\n\n1. Hizmet\nKelime Rotası, A1–C2 düzeylerinde İngilizce kelime öğrenme, örnekleri inceleme, telaffuz dinleme ve kişisel ilerlemeyi kaydetme amacıyla sunulur.\n\n2. Hesap ve güvenlik\nKayıt sırasında doğru bilgileri ver ve şifreni koru. Hesabındaki işlemlerden sen sorumlusun.\n\n3. Kullanıcı kelimeleri\nEklediğin kelime, açıklama, örnek ve eş anlamlılar hesabında saklanır. Yalnızca kullanmaya hakkın olan içerikleri ekle; hukuka aykırı veya başkalarının haklarını ihlal eden içerik ekleme.\n\n4. Kabul edilebilir kullanım\nUygulamayı bozmak, güvenlik önlemlerini aşmak veya başkalarının hesaplarına erişmek için kullanamazsın.\n\n5. İçerik ve erişilebilirlik\nKelime açıklamaları eğitim amacı taşır ve her bağlamdaki tüm anlamları kapsamayabilir. Hizmet bakım sırasında geçici olarak kullanılamayabilir.\n\n6. Hesap kapatma ve iletişim\nHesabını kapatma veya verilerinin silinmesi için veri sorumlusu iletişim adresine başvurabilirsin: [iletişim e-postası].`;
 
 async function request<T>(path: string, options: { method?: string; body?: unknown; nativeAuth?: boolean } = {}): Promise<T> {
@@ -80,6 +80,9 @@ export default function App() {
   const [resetToken, setResetToken] = useState('');
   const [resetPassword, setResetPassword] = useState('');
   const [resetAgain, setResetAgain] = useState('');
+  const [challengeId, setChallengeId] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
+  const [verificationEmail, setVerificationEmail] = useState('');
 
   const palette = dark ? colors : { ...colors, bg: '#f4f7f2', card: '#ffffff', line: '#e0e8e0', text: '#19251f', muted: '#68756c', green: '#176b4b', deep: '#dff2e6' };
   const currentWords = words[currentLevel] || [];
@@ -147,12 +150,41 @@ export default function App() {
     setBusy(true); setMessage('');
     try {
       const result = authMode === 'login'
-        ? await request<{ user: User; token?: string }>('/auth/login', { method: 'POST', nativeAuth: true, body: { email: email.trim(), password } })
-        : await request<{ user: User; token?: string }>('/auth/register', { method: 'POST', nativeAuth: true, body: { name: name.trim(), email: email.trim(), phone: `${countryCode} ${phone.trim()}`, password, level: startLevel, termsAccepted } });
-      if (!result.token) throw new Error('Mobil oturum anahtarı alınamadı. Sunucu güncellemesi gerekiyor.');
+        ? await request<{ verificationRequired?: boolean; challengeId?: string; email?: string; user?: User; token?: string }>('/auth/login', { method: 'POST', nativeAuth: true, body: { email: email.trim(), password } })
+        : await request<{ verificationRequired?: boolean; challengeId?: string; email?: string; user?: User; token?: string }>('/auth/register', { method: 'POST', nativeAuth: true, body: { name: name.trim(), email: email.trim(), phone: `${countryCode} ${phone.trim()}`, password, level: startLevel, termsAccepted } });
+      if (result.verificationRequired && result.challengeId && result.email) {
+        setChallengeId(result.challengeId); setVerificationEmail(result.email); setVerificationCode(''); setPage('verify');
+        setMessage('');
+        return;
+      }
+      if (!result.user || !result.token) throw new Error('Mobil oturum anahtarı alınamadı. Sunucu güncellemesi gerekiyor.');
       await SecureStore.setItemAsync('kelime-rotasi-token', result.token);
       await enterApp(result.user, result.token);
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Giriş yapılamadı.'); }
+    finally { setBusy(false); }
+  }
+
+  async function verifyEmail() {
+    if (!challengeId) { setPage('auth'); setMessage('Doğrulama isteği bulunamadı. Baştan giriş yap.'); return; }
+    setBusy(true); setMessage('');
+    try {
+      const result = await request<{ user: User; token?: string }>('/auth/verify-email', { method: 'POST', nativeAuth: true, body: { challengeId, code: verificationCode.trim() } });
+      if (!result.token) throw new Error('Mobil oturum anahtarı alınamadı.');
+      await SecureStore.setItemAsync('kelime-rotasi-token', result.token);
+      setChallengeId(''); setVerificationCode('');
+      await enterApp(result.user, result.token);
+    } catch (error) { setMessage(error instanceof Error ? error.message : 'Kod doğrulanamadı.'); }
+    finally { setBusy(false); }
+  }
+
+  async function resendEmailVerification() {
+    if (!challengeId) { setPage('auth'); return; }
+    setBusy(true); setMessage('');
+    try {
+      const result = await request<{ challengeId: string; email: string }>('/auth/resend-verification', { method: 'POST', nativeAuth: true, body: { challengeId } });
+      setChallengeId(result.challengeId); setVerificationEmail(result.email); setVerificationCode('');
+      setMessage('Yeni doğrulama kodu gönderildi.');
+    } catch (error) { setMessage(error instanceof Error ? error.message : 'Yeni kod gönderilemedi.'); }
     finally { setBusy(false); }
   }
 
@@ -238,7 +270,7 @@ export default function App() {
     </Pressable>
   );
 
-  const input = (label: string, value: string, onChangeText: (value: string) => void, options: { secure?: boolean; keyboard?: 'default' | 'email-address' | 'phone-pad'; placeholder?: string } = {}) => (
+  const input = (label: string, value: string, onChangeText: (value: string) => void, options: { secure?: boolean; keyboard?: 'default' | 'email-address' | 'phone-pad' | 'number-pad'; placeholder?: string } = {}) => (
     <View style={styles.field}>
       <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
       <View style={[styles.inputWrap, { backgroundColor: palette.card, borderColor: palette.line }]}>
@@ -268,6 +300,8 @@ export default function App() {
             {actionButton(authMode === 'login' ? 'Giriş yap' : 'Ücretsiz hesap oluştur', submitAuth, false, busy)}
           </View>
         </ScrollView>}
+
+        {page === 'verify' && <ScrollView contentContainerStyle={styles.authContainer} keyboardShouldPersistTaps="handled"><View style={[styles.authPanel, { backgroundColor: palette.card, borderColor: palette.line }]}><Pressable onPress={() => { setChallengeId(''); setPage('auth'); setMessage(''); }}><Text style={{ color: palette.green, fontWeight: '700' }}>← Geri dön</Text></Pressable><Text style={[styles.authTitle, { color: palette.text, marginTop: 24 }]}>E-postanı doğrula</Text><Text style={[styles.subtitle, { color: palette.muted }]}>{verificationEmail} adresine gönderilen 6 haneli kodu yaz.</Text>{input('Doğrulama kodu', verificationCode, value => setVerificationCode(value.replace(/\D/g, '').slice(0, 6)), { keyboard: 'number-pad', placeholder: '000000' })}{message ? <Text style={[styles.message, { color: palette.red }]}>{message}</Text> : null}{actionButton('E-postayı doğrula', verifyEmail, false, busy)}<View style={{ height: 12 }} />{actionButton('Yeni kod gönder', resendEmailVerification, true, busy)}</View></ScrollView>}
 
         {page === 'home' && <ScrollView contentContainerStyle={styles.pageContent}>
           <View style={styles.topRow}><View><Text style={[styles.eyebrow, { color: palette.green }]}>İNGİLİZCE KELİME PRATİĞİ</Text><Text style={[styles.heading, { color: palette.text }]}>Merhaba, {user?.name.split(' ')[0]} 👋</Text></View><View style={styles.topActions}><Pressable onPress={() => setDark(value => !value)} style={[styles.smallIcon, { borderColor: palette.line }]}><Text>{dark ? '☀' : '☾'}</Text></Pressable><Pressable onPress={logout} style={[styles.smallAction, { borderColor: palette.line }]}><Text style={{ color: palette.text }}>Çıkış</Text></Pressable></View></View>

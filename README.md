@@ -19,7 +19,7 @@ Yerel HTTP kullanırken `COOKIE_SECURE=false` kalır. HTTPS arkasında yayımlar
 
 ## Parola sıfırlama
 
-Sıfırlama bağlantısı e-postayla gönderilir, 30 dakika geçerlidir ve tek kullanımlıktır. E-posta gönderimini açmak için `.env` dosyasındaki `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` ve `SMTP_FROM` değerlerini doldurun. Bu alanlar boşken ekran SMTP ayarının gerektiğini bildirir.
+Sıfırlama bağlantısı e-postayla gönderilir, 30 dakika geçerlidir ve tek kullanımlıktır. Kayıt ve her girişte e-posta kodu doğrulamasını açmak için `EMAIL_VERIFICATION_REQUIRED=true` yapın. E-posta gönderimini açmak için `.env` dosyasındaki `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` ve `SMTP_FROM` değerlerini doldurun. Bu alanlar boşken ekran SMTP ayarının gerektiğini bildirir. Doğrulama kodları 10 dakika geçerlidir ve beş hatalı denemeden sonra yeniden kod istenir.
 
 ## İçerik
 

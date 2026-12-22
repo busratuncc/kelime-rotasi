@@ -14,6 +14,7 @@ const PORT = Number(process.env.PORT || 3000);
 const JWT_SECRET = process.env.JWT_SECRET;
 const COOKIE_NAME = 'kelime_rotasi_session';
 const TERMS_VERSION = '2026-12-22';
+const EMAIL_VERIFICATION_REQUIRED = process.env.EMAIL_VERIFICATION_REQUIRED === 'true';
 const levels = new Set(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
 
 app.disable('x-powered-by');
@@ -70,6 +71,49 @@ function hashResetToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
+function hashVerificationCode(challengeId, code) {
+  return crypto.createHmac('sha256', JWT_SECRET).update(`${challengeId}:${code}`).digest('hex');
+}
+
+function verificationRequiredMessage() {
+  return 'E-posta doğrulaması şu an yapılandırılmadı. Uygulama yöneticisi SMTP ayarlarını eklemeli.';
+}
+
+async function sendVerificationCode(email, code, purpose) {
+  const mailer = makeMailer();
+  if (!mailer) throw new Error(verificationRequiredMessage());
+  const subject = purpose === 'register' ? 'Kelime Rotası e-posta doğrulama kodun' : 'Kelime Rotası giriş doğrulama kodun';
+  await mailer.sendMail({
+    from: process.env.SMTP_FROM,
+    to: email,
+    subject,
+    text: `Doğrulama kodun: ${code}\n\nKod 10 dakika geçerlidir. Bu isteği sen yapmadıysan bu e-postayı yok say.`,
+    html: `<p>Doğrulama kodun:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${code}</p><p>Kod 10 dakika geçerlidir. Bu isteği sen yapmadıysan bu e-postayı yok say.</p>`
+  });
+}
+
+async function createEmailChallenge({ email, purpose, userId = null, registration = null }) {
+  const challengeId = crypto.randomBytes(24).toString('base64url');
+  const code = String(crypto.randomInt(100000, 1000000));
+  await pool.query('DELETE FROM email_verification_challenges WHERE email = $1 AND purpose = $2', [email, purpose]);
+  await pool.query(
+    `INSERT INTO email_verification_challenges
+      (id, purpose, email, user_id, pending_name, pending_phone, pending_level, pending_password_hash, terms_version, code_hash, expires_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,now() + interval '10 minutes')`,
+    [challengeId, purpose, email, userId, registration?.name || null, registration?.phone || null,
+      registration?.level || null, registration?.passwordHash || null, registration?.termsVersion || null,
+      hashVerificationCode(challengeId, code)]
+  );
+  try {
+    await sendVerificationCode(email, code, purpose);
+  } catch (error) {
+    await pool.query('DELETE FROM email_verification_challenges WHERE id = $1', [challengeId]);
+    console.error('Doğrulama e-postası gönderilemedi:', error.message);
+    throw new Error('E-posta doğrulama kodu gönderilemedi. SMTP ayarlarını kontrol edip tekrar dene.');
+  }
+  return { verificationRequired: true, challengeId, email };
+}
+
 async function requireUser(req, res, next) {
   try {
     const token = req.cookies?.[COOKIE_NAME] || req.headers.authorization?.replace(/^Bearer\s+/i, '');
@@ -110,17 +154,27 @@ app.post('/api/auth/register', authLimiter, async (req, res, next) => {
     if (password.length < 8) return res.status(400).json({ error: 'Şifre en az 8 karakter olmalı.' });
     if (!levels.has(startLevel)) return res.status(400).json({ error: 'Seviye geçersiz.' });
     if (!termsAccepted) return res.status(400).json({ error: 'Kullanım Koşullarını kabul etmelisin.' });
+    const existing = await pool.query('SELECT 1 FROM users WHERE email = $1', [email]);
+    if (existing.rowCount) return res.status(409).json({ error: 'Bu e-posta ile bir hesap var.' });
     const passwordHash = await bcrypt.hash(password, 12);
-    const result = await pool.query(
-      `INSERT INTO users (name, email, phone, start_level, password_hash, terms_version, terms_accepted_at)
-       VALUES ($1,$2,$3,$4,$5,$6,now())
-       RETURNING id, name, email, phone, start_level AS "startLevel"`,
-      [name, email, phone, startLevel, passwordHash, TERMS_VERSION]
-    );
-    const sessionToken = issueSession(res, result.rows[0]);
-    res.status(201).json({ user: result.rows[0], ...(req.get('X-Native-App') === 'kelime-rotasi' ? { token: sessionToken } : {}) });
+    if (!EMAIL_VERIFICATION_REQUIRED) {
+      const result = await pool.query(
+        `INSERT INTO users (name, email, phone, start_level, password_hash, terms_version, terms_accepted_at)
+         VALUES ($1,$2,$3,$4,$5,$6,now())
+         RETURNING id, name, email, phone, start_level AS "startLevel"`,
+        [name, email, phone, startLevel, passwordHash, TERMS_VERSION]
+      );
+      const sessionToken = issueSession(res, result.rows[0]);
+      return res.status(201).json({ user: result.rows[0], ...(req.get('X-Native-App') === 'kelime-rotasi' ? { token: sessionToken } : {}) });
+    }
+    const challenge = await createEmailChallenge({
+      email, purpose: 'register',
+      registration: { name, phone, level: startLevel, passwordHash, termsVersion: TERMS_VERSION }
+    });
+    res.status(202).json(challenge);
   } catch (error) {
     if (error.code === '23505') return res.status(409).json({ error: 'Bu e-posta ile bir hesap var.' });
+    if (error.message === verificationRequiredMessage() || error.message.startsWith('E-posta doğrulama kodu gönderilemedi')) return res.status(503).json({ error: error.message });
     next(error);
   }
 });
@@ -134,10 +188,104 @@ app.post('/api/auth/login', authLimiter, async (req, res, next) => {
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
       return res.status(401).json({ error: 'E-posta veya şifre hatalı.' });
     }
-    const safeUser = { id: user.id, name: user.name, email: user.email, phone: user.phone, startLevel: user.start_level };
-    const sessionToken = issueSession(res, safeUser);
-    res.json({ user: safeUser, ...(req.get('X-Native-App') === 'kelime-rotasi' ? { token: sessionToken } : {}) });
-  } catch (error) { next(error); }
+    if (!EMAIL_VERIFICATION_REQUIRED) {
+      const safeUser = { id: user.id, name: user.name, email: user.email, phone: user.phone, startLevel: user.start_level };
+      const sessionToken = issueSession(res, safeUser);
+      return res.json({ user: safeUser, ...(req.get('X-Native-App') === 'kelime-rotasi' ? { token: sessionToken } : {}) });
+    }
+    const challenge = await createEmailChallenge({ email, purpose: 'login', userId: user.id });
+    res.status(202).json(challenge);
+  } catch (error) {
+    if (error.message === verificationRequiredMessage() || error.message.startsWith('E-posta doğrulama kodu gönderilemedi')) return res.status(503).json({ error: error.message });
+    next(error);
+  }
+});
+
+app.post('/api/auth/verify-email', authLimiter, async (req, res, next) => {
+  const challengeId = String(req.body.challengeId || '');
+  const code = String(req.body.code || '').trim();
+  if (!/^[A-Za-z0-9_-]{32}$/.test(challengeId) || !/^\d{6}$/.test(code)) {
+    return res.status(400).json({ error: 'Doğrulama kodu geçersiz veya süresi dolmuş.' });
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const found = await client.query(
+      `SELECT * FROM email_verification_challenges WHERE id = $1 FOR UPDATE`, [challengeId]
+    );
+    if (!found.rowCount || found.rows[0].expires_at <= new Date()) {
+      if (found.rowCount) await client.query('DELETE FROM email_verification_challenges WHERE id = $1', [challengeId]);
+      await client.query('COMMIT');
+      return res.status(400).json({ error: 'Doğrulama kodu geçersiz veya süresi dolmuş. Yeni kod iste.' });
+    }
+    const challenge = found.rows[0];
+    if (challenge.attempts >= 5) {
+      await client.query('COMMIT');
+      return res.status(429).json({ error: 'Kod deneme hakkı doldu. Yeni doğrulama kodu iste.' });
+    }
+    const expected = Buffer.from(challenge.code_hash, 'hex');
+    const actual = Buffer.from(hashVerificationCode(challengeId, code), 'hex');
+    if (!crypto.timingSafeEqual(expected, actual)) {
+      await client.query('UPDATE email_verification_challenges SET attempts = attempts + 1 WHERE id = $1', [challengeId]);
+      await client.query('COMMIT');
+      return res.status(400).json({ error: 'Doğrulama kodu hatalı.' });
+    }
+    let user;
+    if (challenge.purpose === 'register') {
+      const created = await client.query(
+        `INSERT INTO users (name, email, phone, start_level, password_hash, terms_version, terms_accepted_at, email_verified_at)
+         VALUES ($1,$2,$3,$4,$5,$6,now(),now())
+         RETURNING id, name, email, phone, start_level AS "startLevel"`,
+        [challenge.pending_name, challenge.email, challenge.pending_phone, challenge.pending_level, challenge.pending_password_hash, challenge.terms_version]
+      );
+      user = created.rows[0];
+    } else {
+      const updated = await client.query(
+        `UPDATE users SET email_verified_at = COALESCE(email_verified_at, now())
+         WHERE id = $1 RETURNING id, name, email, phone, start_level AS "startLevel"`, [challenge.user_id]
+      );
+      if (!updated.rowCount) {
+        await client.query('DELETE FROM email_verification_challenges WHERE id = $1', [challengeId]);
+        await client.query('COMMIT');
+        return res.status(400).json({ error: 'Hesap bulunamadı. Tekrar giriş yap.' });
+      }
+      user = updated.rows[0];
+    }
+    await client.query('DELETE FROM email_verification_challenges WHERE id = $1', [challengeId]);
+    await client.query('COMMIT');
+    const sessionToken = issueSession(res, user);
+    res.json({ user, ...(req.get('X-Native-App') === 'kelime-rotasi' ? { token: sessionToken } : {}) });
+  } catch (error) {
+    await client.query('ROLLBACK');
+    if (error.code === '23505') return res.status(409).json({ error: 'Bu e-posta ile bir hesap var. Giriş yapmayı dene.' });
+    next(error);
+  } finally { client.release(); }
+});
+
+app.post('/api/auth/resend-verification', resetLimiter, async (req, res, next) => {
+  const challengeId = String(req.body.challengeId || '');
+  if (!/^[A-Za-z0-9_-]{32}$/.test(challengeId)) return res.status(400).json({ error: 'Doğrulama isteği geçersiz.' });
+  try {
+    const found = await pool.query('SELECT * FROM email_verification_challenges WHERE id = $1 AND expires_at > now()', [challengeId]);
+    if (!found.rowCount) return res.status(400).json({ error: 'Kod isteğinin süresi dolmuş. Baştan giriş veya kayıt yap.' });
+    const pending = found.rows[0];
+    const challenge = await createEmailChallenge({
+      email: pending.email,
+      purpose: pending.purpose,
+      userId: pending.user_id,
+      registration: pending.purpose === 'register' ? {
+        name: pending.pending_name,
+        phone: pending.pending_phone,
+        level: pending.pending_level,
+        passwordHash: pending.pending_password_hash,
+        termsVersion: pending.terms_version
+      } : null
+    });
+    res.json({ verificationRequired: true, challengeId: challenge.challengeId, email: challenge.email });
+  } catch (error) {
+    if (error.message === verificationRequiredMessage() || error.message.startsWith('E-posta doğrulama kodu gönderilemedi')) return res.status(503).json({ error: error.message });
+    next(error);
+  }
 });
 
 app.post('/api/auth/logout', (_req, res) => {

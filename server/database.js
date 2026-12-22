@@ -13,12 +13,14 @@ async function initDatabase() {
       phone TEXT NOT NULL,
       start_level TEXT NOT NULL CHECK (start_level IN ('A1','A2','B1','B2','C1','C2')),
       password_hash TEXT NOT NULL,
+      email_verified_at TIMESTAMPTZ,
       terms_version TEXT NOT NULL DEFAULT '2026-12-22',
       terms_accepted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
     ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_version TEXT NOT NULL DEFAULT '2026-12-22';
     ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_accepted_at TIMESTAMPTZ NOT NULL DEFAULT now();
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
     CREATE TABLE IF NOT EXISTS words (
       id BIGSERIAL PRIMARY KEY,
       level TEXT NOT NULL CHECK (level IN ('A1','A2','B1','B2','C1','C2')),
@@ -48,6 +50,22 @@ async function initDatabase() {
       used_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    CREATE TABLE IF NOT EXISTS email_verification_challenges (
+      id TEXT PRIMARY KEY,
+      purpose TEXT NOT NULL CHECK (purpose IN ('register','login')),
+      email TEXT NOT NULL,
+      user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+      pending_name TEXT,
+      pending_phone TEXT,
+      pending_level TEXT,
+      pending_password_hash TEXT,
+      terms_version TEXT,
+      code_hash TEXT NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS email_challenge_email_idx ON email_verification_challenges(email, purpose, created_at DESC);
     CREATE INDEX IF NOT EXISTS progress_user_idx ON progress(user_id, learned_at DESC);
   `);
 
