@@ -1,20 +1,20 @@
-# VPS dağıtımı: mevcut siteyi koruyarak alt yola ekleme
+# VPS dağıtımı: mevcut Caddy sitesine ayrı alt yol
 
-Kelime Rotası `https://akilliotoservis.com.tr/kelime-rotasi/` altında çalışacak şekilde hazırlanır. Mevcut site kök URL’de (`/`) kalır. Nginx yapılandırmasına yalnızca `/kelime-rotasi` için iki konum kuralı eklenir; kök site kuralını değiştirmeyin veya uygulamayı `/` konumuna proxy etmeyin.
+Kelime Rotası `https://akilliotoservis.com.tr/kelime-rotasi/` altında çalışır. Mevcut site kök URL’de (`/`) kalır. Uygulama, kendi PostgreSQL veritabanı ve container’larıyla ayrı çalışır. Var olan kök uygulamanın dosyaları, container’ları ve route’ları değiştirilmez.
 
-Bu yöntem, mevcut domain için HTTPS’i sonlandıran web sunucusunun Nginx olması ve VPS’teki uygulama portuna erişebilmesi koşuluyla çalışır. Kök site başka sunucudaysa bu iki kural o sunucunun reverse proxy’sine eklenmelidir; yalnızca DNS kaydı değiştirmek alt yolu yönlendirmez.
+Bu sunucudaki Caddy container’ı `akilli-oto-servis-prod_default` Docker ağına bağlıdır. `docker-compose.caddy.yml`, sadece Kelime Rotası API container’ını bu ağa takar; DB bu ağa eklenmez.
 
-## Uygulama sunucusu
+## Ayrı uygulama stack’i
 
-VPS’te Docker Engine ve Docker Compose kurulu olmalıdır:
+VPS’te Docker Compose kurulu olmalıdır:
 
 ```sh
-git clone https://github.com/busratuncc/kelime-rotasi.git
-cd kelime-rotasi
+git clone https://github.com/busratuncc/kelime-rotasi.git /opt/kelime-rotasi
+cd /opt/kelime-rotasi
 cp .env.example .env
 ```
 
-`.env` içinde güçlü, benzersiz `POSTGRES_PASSWORD` ve en az 32 karakterlik rastgele `JWT_SECRET` belirleyin. Aşağıdaki üretim değerlerini girin:
+`.env` içinde güçlü, benzersiz `POSTGRES_PASSWORD` ve en az 32 karakterlik rastgele `JWT_SECRET` belirleyin:
 
 ```env
 APP_BIND=127.0.0.1
@@ -26,39 +26,44 @@ PUBLIC_APP_URL=https://akilliotoservis.com.tr/kelime-rotasi
 Parola sıfırlama için `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` ve `SMTP_FROM` ayarlarını da doldurun. `.env` dosyasını Git’e eklemeyin.
 
 ```sh
-docker compose up --build -d
-docker compose ps
+docker compose -p kelime-rotasi \
+  -f docker-compose.yml -f deploy/docker-compose.caddy.yml \
+  up --build -d
+docker compose -p kelime-rotasi \
+  -f docker-compose.yml -f deploy/docker-compose.caddy.yml ps
 curl http://127.0.0.1:3001/api/health
 ```
 
-Kelime Rotası yalnızca VPS’in loopback arayüzündeki 3001 portunda dinler. PostgreSQL internete port açmaz; verisi `postgres_data` volume’ünde kalır. Düzenli yedek alın; `docker compose down -v` veriyi siler.
+Kelime Rotası kendi `kelime-rotasi_default` ağı ve `postgres_data` volume’ünde kalır. Yalnızca API container’ı Caddy’nin mevcut ağına eklenir. PostgreSQL için internete port açılmaz. Düzenli yedek alın; `down -v` veriyi siler.
 
-## Mevcut HTTPS siteye alt yol ekleme
+## Caddy’ye yalnızca alt yol ekleme
 
-`akilliotoservis.com.tr` için var olan Nginx `server` bloğuna yalnızca aşağıdaki kuralları ekleyin. Bu kurallar `/` isteğini değiştirmez:
+Mevcut dosya `/etc/akilli-oto-servis/preview.Caddyfile` konumundadır. Önce yedek alın. `akilliotoservis.com.tr { ... }` bloğuna aşağıdaki kuralları, var olan `import preview_routes` satırından hemen önce ekleyin:
 
-```nginx
-location = /kelime-rotasi {
-    return 301 /kelime-rotasi/;
-}
+```caddyfile
+    @kelimeRotasiRoot path /kelime-rotasi
+    redir @kelimeRotasiRoot /kelime-rotasi/ 308
 
-location ^~ /kelime-rotasi/ {
-    proxy_pass http://127.0.0.1:3001/;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
+    handle_path /kelime-rotasi/* {
+        reverse_proxy kelime-rotasi-app:3000
+    }
 ```
 
-`proxy_pass` sonundaki `/`, `/kelime-rotasi/` önekini uygulama servisine iletmeden çıkarır. Böylece uygulama kendi içinde `/api` ve statik dosyaları işler. Nginx yapılandırmasını yeniden yüklemeden önce `nginx -t` ile doğrulayın.
+`handle_path` yalnızca `/kelime-rotasi/` önekini kaldırıp isteği yeni container’a yollar. Mevcut `/` ve diğer uygulama route’ları aynı kalır. IP adresi için olan site bloğuna veya `preview_routes` içeriğine bu kuralı eklemeyin.
 
-Mobil uygulama için `mobile/.env` içindeki `EXPO_PUBLIC_API_URL=https://akilliotoservis.com.tr/kelime-rotasi` olmalı; APK bu adresle yeniden derlenmelidir. Bu değer pakete yazılır ve gizli bilgi değildir.
+Önce yapılandırmayı doğrulayın, sonra Caddy’yi yeniden yükleyin:
 
-## Güvenli sınır
+```sh
+docker exec akilli-oto-servis-prod-web-1 \
+  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+docker exec akilli-oto-servis-prod-web-1 \
+  caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+```
 
-- Kök site için var olan `location /`, belge kökü, uygulama servisi ve veritabanına dokunmayın.
-- Önce yalnızca `kelime-rotasi` servisinin çalıştığını ve `/kelime-rotasi/api/health` yanıtını kontrol edin.
-- Gerçek alan adı ve SSH hedefi netleşmeden Nginx veya VPS yapılandırmasını değiştirmeyin.
-- Gizlilik metnindeki veri sorumlusu ve sağlayıcı bilgilerini yayından önce tamamlayın.
+Ardından `https://akilliotoservis.com.tr/kelime-rotasi/api/health` yanıtını kontrol edin. `mobile/.env` içindeki `EXPO_PUBLIC_API_URL` değeri de `https://akilliotoservis.com.tr/kelime-rotasi` olmalı; mobil APK bu adresle yeniden derlenmelidir.
+
+## Değişiklik sınırı
+
+- Kök site için var olan `handle`, `reverse_proxy`, belge kökü ve container’lara dokunmayın.
+- Yalnızca yukarıdaki path matcher’ı ekleyin; Caddy konfigürasyonunu değiştirmeden önce yedeğini alın.
+- `.env` değerleri, parola veya JWT anahtarını Git’e veya sohbet çıktısına koymayın.

@@ -1,0 +1,11 @@
+services:
+  app:
+    networks:
+      caddy:
+        aliases:
+          - kelime-rotasi-app
+
+networks:
+  caddy:
+    external: true
+    name: akilli-oto-servis-prod_default
