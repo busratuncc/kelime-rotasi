@@ -1,9 +1,11 @@
 const path = require('node:path');
+const crypto = require('node:crypto');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const cookieParser = require('cookie-parser');
 const jwt = require('jsonwebtoken');
 const helmet = require('helmet');
+const nodemailer = require('nodemailer');
 const { rateLimit } = require('express-rate-limit');
 const { pool, initDatabase } = require('./database');
 
@@ -11,6 +13,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const JWT_SECRET = process.env.JWT_SECRET;
 const COOKIE_NAME = 'kelime_rotasi_session';
+const TERMS_VERSION = '2026-12-22';
 const levels = new Set(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
 
 app.disable('x-powered-by');
@@ -32,6 +35,7 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false });
+const resetLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false });
 const cookieOptions = {
   httpOnly: true,
   sameSite: 'lax',
@@ -43,6 +47,20 @@ const cookieOptions = {
 function issueSession(res, user) {
   const token = jwt.sign({ sub: String(user.id) }, JWT_SECRET, { expiresIn: '14d' });
   res.cookie(COOKIE_NAME, token, cookieOptions);
+}
+
+function makeMailer() {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS || !process.env.SMTP_FROM) return null;
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === 'true',
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+  });
+}
+
+function hashResetToken(token) {
+  return crypto.createHash('sha256').update(token).digest('hex');
 }
 
 async function requireUser(req, res, next) {
@@ -79,16 +97,18 @@ app.post('/api/auth/register', authLimiter, async (req, res, next) => {
     const phone = String(req.body.phone || '').trim();
     const password = String(req.body.password || '');
     const startLevel = String(req.body.level || 'A1');
+    const termsAccepted = req.body.termsAccepted === true;
     if (!name || !email || !phone || !password) return res.status(400).json({ error: 'Tüm alanları doldur.' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Geçerli bir e-posta yaz.' });
     if (password.length < 8) return res.status(400).json({ error: 'Şifre en az 8 karakter olmalı.' });
     if (!levels.has(startLevel)) return res.status(400).json({ error: 'Seviye geçersiz.' });
+    if (!termsAccepted) return res.status(400).json({ error: 'Kullanım Koşullarını kabul etmelisin.' });
     const passwordHash = await bcrypt.hash(password, 12);
     const result = await pool.query(
-      `INSERT INTO users (name, email, phone, start_level, password_hash)
-       VALUES ($1,$2,$3,$4,$5)
+      `INSERT INTO users (name, email, phone, start_level, password_hash, terms_version, terms_accepted_at)
+       VALUES ($1,$2,$3,$4,$5,$6,now())
        RETURNING id, name, email, phone, start_level AS "startLevel"`,
-      [name, email, phone, startLevel, passwordHash]
+      [name, email, phone, startLevel, passwordHash, TERMS_VERSION]
     );
     issueSession(res, result.rows[0]);
     res.status(201).json({ user: result.rows[0] });
@@ -116,6 +136,74 @@ app.post('/api/auth/login', authLimiter, async (req, res, next) => {
 app.post('/api/auth/logout', (_req, res) => {
   res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: undefined });
   res.json({ ok: true });
+});
+
+app.post('/api/auth/forgot-password', resetLimiter, async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Geçerli bir e-posta yaz.' });
+    const mailer = makeMailer();
+    if (!mailer) return res.status(503).json({ error: 'Parola sıfırlama e-postası henüz yapılandırılmadı. Uygulama yöneticisi SMTP ayarlarını eklemeli.' });
+
+    const found = await pool.query('SELECT id, email FROM users WHERE email = $1', [email]);
+    if (!found.rowCount) return res.json({ message: 'Bu e-posta kayıtlıysa sıfırlama bağlantısı gönderildi.' });
+
+    const rawToken = crypto.randomBytes(32).toString('base64url');
+    const tokenHash = hashResetToken(rawToken);
+    await pool.query('DELETE FROM password_reset_tokens WHERE user_id = $1', [found.rows[0].id]);
+    await pool.query(
+      `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+       VALUES ($1,$2,now() + interval '30 minutes')`,
+      [found.rows[0].id, tokenHash]
+    );
+    const baseUrl = String(process.env.PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+    const resetUrl = `${baseUrl}/?resetToken=${encodeURIComponent(rawToken)}`;
+    try {
+      await mailer.sendMail({
+        from: process.env.SMTP_FROM,
+        to: found.rows[0].email,
+        subject: 'Kelime Rotası parola sıfırlama',
+        text: `Parolanı yenilemek için bu bağlantıyı 30 dakika içinde aç: ${resetUrl}\n\nBu isteği sen yapmadıysan bu e-postayı yok say.`,
+        html: `<p>Parolanı yenilemek için aşağıdaki bağlantıyı 30 dakika içinde aç:</p><p><a href="${resetUrl}">Yeni parola belirle</a></p><p>Bu isteği sen yapmadıysan bu e-postayı yok say.</p>`
+      });
+    } catch (error) {
+      await pool.query('DELETE FROM password_reset_tokens WHERE token_hash = $1', [tokenHash]);
+      console.error('Parola sıfırlama e-postası gönderilemedi:', error.message);
+      return res.status(503).json({ error: 'Sıfırlama e-postası gönderilemedi. E-posta ayarlarını kontrol edip tekrar dene.' });
+    }
+    res.json({ message: 'Bu e-posta kayıtlıysa sıfırlama bağlantısı gönderildi.' });
+  } catch (error) { next(error); }
+});
+
+app.post('/api/auth/reset-password', resetLimiter, async (req, res, next) => {
+  const token = String(req.body.token || '');
+  const password = String(req.body.password || '');
+  if (!token || token.length > 200) return res.status(400).json({ error: 'Sıfırlama bağlantısı geçersiz veya süresi dolmuş.' });
+  if (password.length < 8) return res.status(400).json({ error: 'Şifre en az 8 karakter olmalı.' });
+  const client = await pool.connect();
+  try {
+    const passwordHash = await bcrypt.hash(password, 12);
+    await client.query('BEGIN');
+    const found = await client.query(
+      `SELECT id, user_id FROM password_reset_tokens
+       WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now() FOR UPDATE`,
+      [hashResetToken(token)]
+    );
+    if (!found.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Sıfırlama bağlantısı geçersiz veya süresi dolmuş.' });
+    }
+    const reset = found.rows[0];
+    await client.query('UPDATE users SET password_hash = $1 WHERE id = $2', [passwordHash, reset.user_id]);
+    await client.query('UPDATE password_reset_tokens SET used_at = now() WHERE id = $1', [reset.id]);
+    await client.query('DELETE FROM password_reset_tokens WHERE user_id = $1 AND id <> $2', [reset.user_id, reset.id]);
+    await client.query('COMMIT');
+    res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: undefined });
+    res.json({ ok: true, message: 'Parolan güncellendi. Yeni parolanla giriş yapabilirsin.' });
+  } catch (error) {
+    await client.query('ROLLBACK');
+    next(error);
+  } finally { client.release(); }
 });
 
 app.get('/api/auth/me', requireUser, (req, res) => res.json({ user: req.user }));

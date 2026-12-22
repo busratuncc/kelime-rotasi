@@ -13,8 +13,12 @@ async function initDatabase() {
       phone TEXT NOT NULL,
       start_level TEXT NOT NULL CHECK (start_level IN ('A1','A2','B1','B2','C1','C2')),
       password_hash TEXT NOT NULL,
+      terms_version TEXT NOT NULL DEFAULT '2026-12-22',
+      terms_accepted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_version TEXT NOT NULL DEFAULT '2026-12-22';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_accepted_at TIMESTAMPTZ NOT NULL DEFAULT now();
     CREATE TABLE IF NOT EXISTS words (
       id BIGSERIAL PRIMARY KEY,
       level TEXT NOT NULL CHECK (level IN ('A1','A2','B1','B2','C1','C2')),
@@ -35,6 +39,14 @@ async function initDatabase() {
       word_id BIGINT NOT NULL REFERENCES words(id) ON DELETE CASCADE,
       learned_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       PRIMARY KEY (user_id, word_id)
+    );
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      id BIGSERIAL PRIMARY KEY,
+      user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL UNIQUE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
     CREATE INDEX IF NOT EXISTS progress_user_idx ON progress(user_id, learned_at DESC);
   `);

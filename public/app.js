@@ -22,11 +22,32 @@ function notify(message) {
 
 function showAuth(mode = 'login') {
   $('authView').classList.remove('hidden');
-  for (const id of ['dashboard', 'studyView', 'learnedView']) $(id).classList.add('hidden');
+  for (const id of ['dashboard', 'studyView', 'learnedView', 'forgotView']) $(id).classList.add('hidden');
   $('profileBtn').classList.add('hidden');
   $('logoutBtn').classList.add('hidden');
   $('learnedTop').classList.add('hidden');
   switchAuth(mode);
+}
+
+function showForgot(token = '') {
+  for (const id of ['authView', 'dashboard', 'studyView', 'learnedView']) $(id).classList.add('hidden');
+  $('forgotView').classList.remove('hidden');
+  $('resetNotice').textContent = '';
+  const isReset = Boolean(token);
+  $('forgotRequest').classList.toggle('hidden', isReset);
+  $('resetPanel').classList.toggle('hidden', !isReset);
+  if (isReset) $('resetToken').value = token;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showLegal(which = 'privacy') {
+  const privacy = which === 'privacy';
+  $('legalTitle').textContent = privacy ? 'Gizlilik ve Aydınlatma Metni' : 'Kullanım Koşulları';
+  $('privacyContent').classList.toggle('hidden', !privacy);
+  $('termsContent').classList.toggle('hidden', privacy);
+  $('legalPrivacyTab').classList.toggle('active', privacy);
+  $('legalTermsTab').classList.toggle('active', !privacy);
+  if (!$('legalDialog').open) $('legalDialog').showModal();
 }
 
 function switchAuth(mode) {
@@ -88,6 +109,7 @@ async function startSession(user) {
   state.currentLevel = user.startLevel || 'A1';
   state.index = 0;
   $('authView').classList.add('hidden');
+  $('forgotView').classList.add('hidden');
   $('dashboard').classList.remove('hidden');
   $('profileBtn').classList.remove('hidden');
   $('logoutBtn').classList.remove('hidden');
@@ -202,6 +224,7 @@ function speakEnglish(text) {
 
 async function register() {
   const button = $('registerBtn');
+  if (!$('termsAgree').checked) return notify('Kullanım Koşullarını kabul etmelisin.');
   button.disabled = true;
   try {
     const result = await api('/auth/register', { method: 'POST', body: JSON.stringify({
@@ -209,9 +232,36 @@ async function register() {
       email: $('regEmail').value.trim(),
       phone: `${$('countryCode').value} ${$('regPhone').value.trim()}`,
       password: $('regPassword').value,
-      level: $('startLevel').value
+      level: $('startLevel').value,
+      termsAccepted: $('termsAgree').checked
     }) });
     await startSession(result.user);
+  } catch (error) { notify(error.message); }
+  finally { button.disabled = false; }
+}
+
+async function sendResetLink() {
+  const button = $('sendResetBtn');
+  button.disabled = true;
+  $('resetNotice').textContent = '';
+  try {
+    const result = await api('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email: $('forgotEmail').value.trim() }) });
+    $('resetNotice').textContent = result.message;
+  } catch (error) { $('resetNotice').textContent = error.message; }
+  finally { button.disabled = false; }
+}
+
+async function resetPassword() {
+  const password = $('resetPassword').value;
+  if (password.length < 8) return notify('Şifre en az 8 karakter olmalı.');
+  if (password !== $('resetPasswordAgain').value) return notify('Şifreler eşleşmiyor.');
+  const button = $('resetBtn');
+  button.disabled = true;
+  try {
+    const result = await api('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token: $('resetToken').value, password }) });
+    history.replaceState({}, '', '/');
+    showAuth('login');
+    notify(result.message);
   } catch (error) { notify(error.message); }
   finally { button.disabled = false; }
 }
@@ -265,6 +315,17 @@ function wireEvents() {
   $('goRegister').onclick = event => { event.preventDefault(); switchAuth('register'); };
   $('loginBtn').onclick = login;
   $('registerBtn').onclick = register;
+  $('forgotLink').onclick = event => { event.preventDefault(); showForgot(); };
+  $('backFromForgot').onclick = () => { history.replaceState({}, '', '/'); showAuth('login'); };
+  $('sendResetBtn').onclick = sendResetLink;
+  $('resetBtn').onclick = resetPassword;
+  $('closeLegal').onclick = () => $('legalDialog').close();
+  $('legalPrivacyTab').onclick = () => showLegal('privacy');
+  $('legalTermsTab').onclick = () => showLegal('terms');
+  document.querySelectorAll('[data-legal]').forEach(link => link.onclick = event => {
+    event.preventDefault();
+    showLegal(link.dataset.legal);
+  });
   $('logoutBtn').onclick = logout;
   $('learnedTop').onclick = () => showPage('learnedView');
   $('startPractice').onclick = () => showPage('studyView');
@@ -309,6 +370,8 @@ async function boot() {
   }
   try { await populateCountryCodes(); }
   catch (error) { notify(error.message); }
+  const resetToken = new URLSearchParams(location.search).get('resetToken');
+  if (resetToken) { showForgot(resetToken); return; }
   try {
     const result = await api('/auth/me');
     await startSession(result.user);
