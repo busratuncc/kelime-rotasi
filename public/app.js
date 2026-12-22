@@ -1,0 +1,318 @@
+const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const levelNames = ['Başlangıç', 'Temel', 'Orta altı', 'Orta üstü', 'İleri', 'Yetkin'];
+const $ = id => document.getElementById(id);
+const state = { user: null, currentLevel: 'A1', index: 0, revealed: false, words: {}, learned: new Set() };
+
+async function api(path, options = {}) {
+  const response = await fetch(`/api${path}`, {
+    credentials: 'same-origin',
+    ...options,
+    headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) }
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || 'İstek tamamlanamadı.');
+  return body;
+}
+
+function notify(message) {
+  $('toast').textContent = message;
+  $('toast').classList.add('show');
+  setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+
+function showAuth(mode = 'login') {
+  $('authView').classList.remove('hidden');
+  for (const id of ['dashboard', 'studyView', 'learnedView']) $(id).classList.add('hidden');
+  $('profileBtn').classList.add('hidden');
+  $('logoutBtn').classList.add('hidden');
+  $('learnedTop').classList.add('hidden');
+  switchAuth(mode);
+}
+
+function switchAuth(mode) {
+  $('loginForm').classList.toggle('hidden', mode !== 'login');
+  $('registerForm').classList.toggle('hidden', mode !== 'register');
+  $('loginTab').classList.toggle('active', mode === 'login');
+  $('registerTab').classList.toggle('active', mode === 'register');
+}
+
+async function populateCountryCodes() {
+  const response = await fetch('/countries.json');
+  if (!response.ok) throw new Error('Ülke kodları yüklenemedi.');
+  const countries = await response.json();
+  const select = $('countryCode');
+  for (const [flag, name, code] of countries) {
+    const option = document.createElement('option');
+    option.value = code;
+    option.textContent = `${flag} ${code} · ${name}`;
+    select.append(option);
+  }
+  select.value = '+90';
+}
+
+function showPage(page) {
+  for (const id of ['dashboard', 'studyView', 'learnedView']) $(id).classList.toggle('hidden', id !== page);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (page === 'studyView') renderStudy();
+  if (page === 'learnedView') renderLearned();
+}
+
+function wordsFor(level) { return state.words[level] || []; }
+function learnedCount(level) { return wordsFor(level).filter(word => state.learned.has(String(word.id))).length; }
+function levelPercent(level) {
+  const total = wordsFor(level).length;
+  return total ? Math.round(learnedCount(level) / total * 100) : 0;
+}
+
+function maxUnlockedIndex() {
+  let index = levels.indexOf(state.user.startLevel || 'A1');
+  for (let current = index; current < levels.length - 1; current++) {
+    if (levelPercent(levels[current]) >= 80) index = current + 1;
+    else break;
+  }
+  return index;
+}
+
+async function loadUserData() {
+  const [wordResults, progress] = await Promise.all([
+    Promise.all(levels.map(level => api(`/words/${level}`))),
+    api('/progress')
+  ]);
+  state.words = Object.fromEntries(levels.map((level, index) => [level, wordResults[index].words]));
+  state.learned = new Set(progress.learned.map(item => String(item.id)));
+  renderDashboard();
+}
+
+async function startSession(user) {
+  state.user = user;
+  state.currentLevel = user.startLevel || 'A1';
+  state.index = 0;
+  $('authView').classList.add('hidden');
+  $('dashboard').classList.remove('hidden');
+  $('profileBtn').classList.remove('hidden');
+  $('logoutBtn').classList.remove('hidden');
+  $('learnedTop').classList.remove('hidden');
+  $('profileName').textContent = user.name.split(' ')[0];
+  $('avatar').textContent = user.name.trim()[0].toUpperCase();
+  $('welcomeTitle').textContent = `Merhaba, ${user.name.split(' ')[0]} 👋`;
+  try { await loadUserData(); }
+  catch (error) { notify(error.message); }
+}
+
+function renderDashboard() {
+  const unlocked = maxUnlockedIndex();
+  $('levels').innerHTML = levels.map((level, index) => `
+    <button class="level ${level === state.currentLevel ? 'active' : ''} ${index > unlocked ? 'locked' : ''}" data-level="${level}" ${index > unlocked ? 'disabled' : ''}>
+      <b>${level}</b>${index <= unlocked && levelPercent(level) >= 80 ? '<span class="tick">✓</span>' : ''}
+      <small>${index > unlocked ? '🔒 Kilitli' : levelNames[index]}</small>
+    </button>`).join('');
+  document.querySelectorAll('.level:not(.locked)').forEach(button => button.onclick = () => {
+    state.currentLevel = button.dataset.level;
+    state.index = 0;
+    renderDashboard();
+  });
+
+  const words = wordsFor(state.currentLevel);
+  const learned = learnedCount(state.currentLevel);
+  const percent = levelPercent(state.currentLevel);
+  $('heroTag').textContent = `${state.currentLevel} · ${levelNames[levels.indexOf(state.currentLevel)].toUpperCase()}`;
+  $('heroTitle').textContent = `${state.currentLevel} kelimelerini keşfet.`;
+  $('wordCount').textContent = `${words.length} kelime`;
+  $('totalStat').textContent = words.length;
+  $('learnedStat').textContent = learned;
+  $('progressRing').style.setProperty('--progress', `${percent}%`);
+  $('progressPct').textContent = `${percent}%`;
+  $('progressCaption').textContent = percent >= 80 ? 'Harika! Sonraki seviyenin kilidi açıldı.' : percent ? 'Devam et, çok iyi gidiyorsun!' : 'İlk kelimeni öğrenerek başla';
+  const nextIndex = Math.min(maxUnlockedIndex() + 1, levels.length - 1);
+  $('nextTitle').textContent = `${levels[nextIndex]} · ${levelNames[nextIndex]}`;
+  $('nextDesc').textContent = maxUnlockedIndex() === levels.length - 1
+    ? 'Son seviyedesin. Kelimelerini gözden geçirmeye devam et.'
+    : `Bir sonraki seviyeyi açmak için ${state.currentLevel} kelimelerinin en az %80’ini öğren.`;
+  $('learnedTopCount').textContent = state.learned.size;
+  renderStudy();
+  renderLearned();
+}
+
+function renderStudy() {
+  const words = wordsFor(state.currentLevel);
+  if (!words.length) {
+    $('studyWord').textContent = 'Bu seviyede kelime yok';
+    $('studyMeaning').textContent = '';
+    return;
+  }
+  state.index = Math.max(0, Math.min(state.index, words.length - 1));
+  const word = words[state.index];
+  const isLearned = state.learned.has(String(word.id));
+  $('studyHeading').textContent = `${state.currentLevel} kelimeleri`;
+  $('studyLevel').textContent = `${state.currentLevel} · ${String(state.index + 1).padStart(2, '0')} / ${words.length}`;
+  $('studyWord').textContent = word.word;
+  $('studyMeaning').textContent = word.translation;
+  $('wordDefinition').textContent = word.definition;
+  $('wordExample').textContent = word.example;
+  $('wordSynonyms').textContent = Array.isArray(word.synonyms) && word.synonyms.length ? word.synonyms.join(', ') : 'Bu kelime için yakın eş anlamlı eklenmemiş.';
+  $('wordInfo').classList.toggle('hidden', !state.revealed);
+  $('studyMeaning').classList.toggle('hidden', !state.revealed);
+  $('studyHint').classList.toggle('hidden', state.revealed);
+  $('markLearned').textContent = isLearned ? '✓ Öğrenildi' : 'Öğrendim ✓';
+  $('markLearned').classList.toggle('done', isLearned);
+  $('studyCounter').textContent = `${state.index + 1} / ${words.length}`;
+  $('studyProgress').textContent = `${learnedCount(state.currentLevel)} / ${words.length} öğrenildi`;
+  $('prevWord').disabled = state.index === 0;
+  $('prevWord').style.opacity = state.index === 0 ? '.45' : '1';
+  $('nextWord').textContent = state.index === words.length - 1 ? 'Seviyeyi bitir ✓' : 'Sonraki kelime →';
+}
+
+function renderLearned() {
+  const list = [];
+  for (const level of levels) {
+    for (const word of wordsFor(level)) if (state.learned.has(String(word.id))) list.push(word);
+  }
+  $('totalLearned').textContent = list.length;
+  $('learnedTopCount').textContent = list.length;
+  $('learnedList').innerHTML = list.length
+    ? list.map(word => `<div class="learned-item"><div><strong>${escapeHtml(word.word)}</strong><small>${word.level} · ${escapeHtml(word.translation)}</small></div><span>✓</span></div>`).join('')
+    : '<div class="empty-list">Henüz kelime eklemedin. Çalışma sayfasında “Öğrendim” düğmesine bastığında kelimelerin burada görünür.</div>';
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+}
+
+async function saveLearned() {
+  const word = wordsFor(state.currentLevel)[state.index];
+  if (!word) return;
+  try {
+    await api(`/progress/${word.id}`, { method: 'PUT' });
+    state.learned.add(String(word.id));
+    if (state.index < wordsFor(state.currentLevel).length - 1) state.index++;
+    state.revealed = false;
+    renderDashboard();
+    notify('Kelime öğrenilenler listene eklendi.');
+  } catch (error) { notify(error.message); }
+}
+
+function speakEnglish(text) {
+  if (!('speechSynthesis' in window)) return notify('Tarayıcı sesli okumayı desteklemiyor.');
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  utterance.voice = speechSynthesis.getVoices().find(voice => /^en(-|_)/i.test(voice.lang)) || null;
+  speechSynthesis.speak(utterance);
+}
+
+async function register() {
+  const button = $('registerBtn');
+  button.disabled = true;
+  try {
+    const result = await api('/auth/register', { method: 'POST', body: JSON.stringify({
+      name: $('regName').value.trim(),
+      email: $('regEmail').value.trim(),
+      phone: `${$('countryCode').value} ${$('regPhone').value.trim()}`,
+      password: $('regPassword').value,
+      level: $('startLevel').value
+    }) });
+    await startSession(result.user);
+  } catch (error) { notify(error.message); }
+  finally { button.disabled = false; }
+}
+
+async function login() {
+  const button = $('loginBtn');
+  button.disabled = true;
+  try {
+    const result = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: $('loginEmail').value.trim(), password: $('loginPassword').value }) });
+    await startSession(result.user);
+  } catch (error) { notify(error.message); }
+  finally { button.disabled = false; }
+}
+
+async function logout() {
+  try { await api('/auth/logout', { method: 'POST' }); }
+  catch { /* Session cookie may already be expired. */ }
+  state.user = null;
+  state.words = {};
+  state.learned.clear();
+  showAuth('login');
+}
+
+async function addWord() {
+  const button = $('addWord');
+  button.disabled = true;
+  try {
+    const result = await api('/words', { method: 'POST', body: JSON.stringify({
+      level: state.currentLevel,
+      word: $('newEnglish').value.trim(),
+      translation: $('newTurkish').value.trim(),
+      definition: $('newDefinition').value.trim(),
+      example: $('newExample').value.trim(),
+      synonyms: $('newSynonyms').value.trim()
+    }) });
+    state.words[state.currentLevel].push(result.word);
+    state.index = state.words[state.currentLevel].length - 1;
+    state.revealed = false;
+    for (const id of ['newEnglish', 'newTurkish', 'newDefinition', 'newExample', 'newSynonyms']) $(id).value = '';
+    renderDashboard();
+    $('studyView').classList.remove('hidden');
+    $('dashboard').classList.add('hidden');
+    notify('Kelime veritabanına eklendi.');
+  } catch (error) { notify(error.message); }
+  finally { button.disabled = false; }
+}
+
+function wireEvents() {
+  $('loginTab').onclick = () => switchAuth('login');
+  $('registerTab').onclick = () => switchAuth('register');
+  $('goRegister').onclick = event => { event.preventDefault(); switchAuth('register'); };
+  $('loginBtn').onclick = login;
+  $('registerBtn').onclick = register;
+  $('logoutBtn').onclick = logout;
+  $('learnedTop').onclick = () => showPage('learnedView');
+  $('startPractice').onclick = () => showPage('studyView');
+  $('openStudy').onclick = () => showPage('studyView');
+  $('backDashboard').onclick = () => showPage('dashboard');
+  $('learnedBack').onclick = () => showPage('dashboard');
+  $('studyToLearned').onclick = () => showPage('learnedView');
+  $('learnedPractice').onclick = () => showPage('studyView');
+  $('markLearned').onclick = saveLearned;
+  $('nextWord').onclick = () => {
+    if (state.index < wordsFor(state.currentLevel).length - 1) { state.index++; state.revealed = false; renderStudy(); }
+    else notify('Bu seviyedeki son kelime. Ana sayfadan başka seviyeyi seçebilirsin.');
+  };
+  $('prevWord').onclick = () => { if (state.index > 0) { state.index--; state.revealed = false; renderStudy(); } };
+  $('studyCard').onclick = event => {
+    if (event.target.closest('button')) return;
+    state.revealed = !state.revealed;
+    renderStudy();
+  };
+  $('studySound').onclick = event => { event.stopPropagation(); const word = wordsFor(state.currentLevel)[state.index]; if (word) speakEnglish(word.word); };
+  $('addWord').onclick = addWord;
+  document.querySelectorAll('[data-password]').forEach(button => button.onclick = () => {
+    const input = $(button.dataset.password);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.textContent = show ? 'Gizle' : 'Göster';
+    button.setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster');
+  });
+  $('themeBtn').onclick = () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    localStorage.setItem('kelimerotasi_theme', dark ? 'dark' : 'light');
+    $('themeBtn').textContent = dark ? '☀' : '☾';
+  };
+}
+
+async function boot() {
+  wireEvents();
+  if (localStorage.getItem('kelimerotasi_theme') === 'dark') {
+    document.documentElement.dataset.theme = 'dark';
+    $('themeBtn').textContent = '☀';
+  }
+  try { await populateCountryCodes(); }
+  catch (error) { notify(error.message); }
+  try {
+    const result = await api('/auth/me');
+    await startSession(result.user);
+  } catch { showAuth('login'); }
+}
+
+boot();

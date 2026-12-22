@@ -1,0 +1,2188 @@
+[
+  {
+    "level": "A1",
+    "word": "hello",
+    "translation": "merhaba",
+    "definition": "“hello”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “merhaba” demektir.",
+    "example": "She smiled and said hello.",
+    "synonyms": [
+      "hi",
+      "hey"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "book",
+    "translation": "kitap",
+    "definition": "“book”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “kitap” demektir.",
+    "example": "I borrowed a book from the library.",
+    "synonyms": [
+      "volume",
+      "publication"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "water",
+    "translation": "su",
+    "definition": "“water”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “su” demektir.",
+    "example": "Please drink some water after your walk.",
+    "synonyms": [
+      "H2O"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "house",
+    "translation": "ev",
+    "definition": "“house”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “ev” demektir.",
+    "example": "I learned the word “house” today.",
+    "synonyms": [
+      "home",
+      "residence"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "friend",
+    "translation": "arkadaş",
+    "definition": "“friend”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “arkadaş” demektir.",
+    "example": "My friend helped me with the project.",
+    "synonyms": [
+      "companion",
+      "pal"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "apple",
+    "translation": "elma",
+    "definition": "“apple”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “elma” demektir.",
+    "example": "I learned the word “apple” today.",
+    "synonyms": [
+      "fruit"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "happy",
+    "translation": "mutlu",
+    "definition": "“happy”, bir kişi veya şeyin niteliğini anlatır; Türkçede “mutlu” demektir.",
+    "example": "She felt happy when she heard the news.",
+    "synonyms": [
+      "glad",
+      "joyful",
+      "cheerful"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "family",
+    "translation": "aile",
+    "definition": "“family”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “aile” anlamına gelir.",
+    "example": "His family meets every Sunday.",
+    "synonyms": [
+      "relatives",
+      "household"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "school",
+    "translation": "okul",
+    "definition": "“school”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “okul” demektir.",
+    "example": "I learned the word “school” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "morning",
+    "translation": "sabah",
+    "definition": "“morning”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “sabah” demektir.",
+    "example": "I learned the word “morning” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "small",
+    "translation": "küçük",
+    "definition": "“small”, bir kişi veya şeyin niteliğini anlatır; Türkçede “küçük” demektir.",
+    "example": "I learned the word “small” today.",
+    "synonyms": [
+      "little",
+      "tiny"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "go",
+    "translation": "gitmek",
+    "definition": "“go”, Türkçede “gitmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “go” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "cat",
+    "translation": "kedi",
+    "definition": "“cat”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “kedi” demektir.",
+    "example": "I learned the word “cat” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "dog",
+    "translation": "köpek",
+    "definition": "“dog”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “köpek” demektir.",
+    "example": "I learned the word “dog” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "bird",
+    "translation": "kuş",
+    "definition": "“bird”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “kuş” demektir.",
+    "example": "I learned the word “bird” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "fish",
+    "translation": "balık",
+    "definition": "“fish”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “balık” demektir.",
+    "example": "I learned the word “fish” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "tree",
+    "translation": "ağaç",
+    "definition": "“tree”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “ağaç” demektir.",
+    "example": "I learned the word “tree” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "flower",
+    "translation": "çiçek",
+    "definition": "“flower”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “çiçek” demektir.",
+    "example": "I learned the word “flower” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "sun",
+    "translation": "güneş",
+    "definition": "“sun”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “güneş” demektir.",
+    "example": "I learned the word “sun” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "moon",
+    "translation": "ay",
+    "definition": "“moon”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “ay” demektir.",
+    "example": "I learned the word “moon” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "day",
+    "translation": "gün",
+    "definition": "“day”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “gün” demektir.",
+    "example": "I learned the word “day” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "night",
+    "translation": "gece",
+    "definition": "“night”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “gece” demektir.",
+    "example": "I learned the word “night” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "eat",
+    "translation": "yemek",
+    "definition": "“eat”, Türkçede “yemek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “eat” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "drink",
+    "translation": "içmek",
+    "definition": "“drink”, Türkçede “içmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “drink” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "sleep",
+    "translation": "uyumak",
+    "definition": "“sleep”, Türkçede “uyumak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “sleep” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "work",
+    "translation": "çalışmak",
+    "definition": "“work”, Türkçede “çalışmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “work” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "play",
+    "translation": "oynamak",
+    "definition": "“play”, Türkçede “oynamak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “play” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "read",
+    "translation": "okumak",
+    "definition": "“read”, Türkçede “okumak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “read” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "write",
+    "translation": "yazmak",
+    "definition": "“write”, Türkçede “yazmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “write” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "run",
+    "translation": "koşmak",
+    "definition": "“run”, Türkçede “koşmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “run” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "walk",
+    "translation": "yürümek",
+    "definition": "“walk”, Türkçede “yürümek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “walk” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "big",
+    "translation": "büyük",
+    "definition": "“big”, bir kişi veya şeyin niteliğini anlatır; Türkçede “büyük” demektir.",
+    "example": "I learned the word “big” today.",
+    "synonyms": [
+      "large",
+      "huge"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "good",
+    "translation": "iyi",
+    "definition": "“good”, bir kişi veya şeyin niteliğini anlatır; Türkçede “iyi” demektir.",
+    "example": "I learned the word “good” today.",
+    "synonyms": [
+      "great",
+      "fine"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "new",
+    "translation": "yeni",
+    "definition": "“new”, bir kişi veya şeyin niteliğini anlatır; Türkçede “yeni” demektir.",
+    "example": "I learned the word “new” today.",
+    "synonyms": [
+      "recent",
+      "fresh"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "old",
+    "translation": "eski",
+    "definition": "“old”, bir kişi veya şeyin niteliğini anlatır; Türkçede “eski” demektir.",
+    "example": "I learned the word “old” today.",
+    "synonyms": [
+      "aged",
+      "ancient"
+    ]
+  },
+  {
+    "level": "A1",
+    "word": "red",
+    "translation": "kırmızı",
+    "definition": "“red”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “kırmızı” demektir.",
+    "example": "I learned the word “red” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "blue",
+    "translation": "mavi",
+    "definition": "“blue”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “mavi” demektir.",
+    "example": "I learned the word “blue” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "one",
+    "translation": "bir",
+    "definition": "“one”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “bir” demektir.",
+    "example": "I learned the word “one” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "two",
+    "translation": "iki",
+    "definition": "“two”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “iki” demektir.",
+    "example": "I learned the word “two” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "three",
+    "translation": "üç",
+    "definition": "“three”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “üç” demektir.",
+    "example": "I learned the word “three” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "today",
+    "translation": "bugün",
+    "definition": "“today”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “bugün” demektir.",
+    "example": "I learned the word “today” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A1",
+    "word": "tomorrow",
+    "translation": "yarın",
+    "definition": "“tomorrow”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “yarın” demektir.",
+    "example": "I learned the word “tomorrow” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "beautiful",
+    "translation": "güzel",
+    "definition": "“beautiful”, bir kişi veya şeyin niteliğini anlatır; Türkçede “güzel” demektir.",
+    "example": "The garden looks beautiful in spring.",
+    "synonyms": [
+      "lovely",
+      "attractive",
+      "pretty"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "arrive",
+    "translation": "varmak",
+    "definition": "“arrive”, Türkçede “varmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “arrive” today.",
+    "synonyms": [
+      "reach",
+      "come"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "borrow",
+    "translation": "ödünç almak",
+    "definition": "“borrow”, Türkçede “ödünç almak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “borrow” today.",
+    "synonyms": [
+      "use temporarily",
+      "take on loan"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "careful",
+    "translation": "dikkatli",
+    "definition": "“careful”, bir kişi veya şeyin niteliğini anlatır; Türkçede “dikkatli” demektir.",
+    "example": "I learned the word “careful” today.",
+    "synonyms": [
+      "cautious",
+      "attentive"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "decide",
+    "translation": "karar vermek",
+    "definition": "“decide”, Türkçede “karar vermek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “decide” today.",
+    "synonyms": [
+      "choose",
+      "determine"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "enough",
+    "translation": "yeterli",
+    "definition": "“enough”, bir kişi veya şeyin niteliğini anlatır; Türkçede “yeterli” demektir.",
+    "example": "I learned the word “enough” today.",
+    "synonyms": [
+      "sufficient",
+      "adequate"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "forget",
+    "translation": "unutmak",
+    "definition": "“forget”, Türkçede “unutmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “forget” today.",
+    "synonyms": [
+      "fail to remember"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "health",
+    "translation": "sağlık",
+    "definition": "“health”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “sağlık” demektir.",
+    "example": "I learned the word “health” today.",
+    "synonyms": [
+      "wellness"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "invite",
+    "translation": "davet etmek",
+    "definition": "“invite”, Türkçede “davet etmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “invite” today.",
+    "synonyms": [
+      "ask",
+      "request"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "journey",
+    "translation": "yolculuk",
+    "definition": "“journey”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “yolculuk” demektir.",
+    "example": "Their journey took three days.",
+    "synonyms": [
+      "trip",
+      "voyage"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "message",
+    "translation": "mesaj",
+    "definition": "“message”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “mesaj” demektir.",
+    "example": "I learned the word “message” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "usually",
+    "translation": "genellikle",
+    "definition": "“usually”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “genellikle” anlamına gelir.",
+    "example": "I learned the word “usually” today.",
+    "synonyms": [
+      "normally",
+      "generally"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "agree",
+    "translation": "katılmak",
+    "definition": "“agree”, Türkçede “katılmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “agree” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "already",
+    "translation": "zaten",
+    "definition": "“already”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “zaten” anlamına gelir.",
+    "example": "I learned the word “already” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "almost",
+    "translation": "neredeyse",
+    "definition": "“almost”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “neredeyse” anlamına gelir.",
+    "example": "I learned the word “almost” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "answer",
+    "translation": "cevaplamak",
+    "definition": "“answer”, Türkçede “cevaplamak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “answer” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "around",
+    "translation": "etrafında",
+    "definition": "“around”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “etrafında” anlamına gelir.",
+    "example": "I learned the word “around” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "believe",
+    "translation": "inanmak",
+    "definition": "“believe”, Türkçede “inanmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “believe” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "busy",
+    "translation": "meşgul",
+    "definition": "“busy”, bir kişi veya şeyin niteliğini anlatır; Türkçede “meşgul” demektir.",
+    "example": "I learned the word “busy” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "change",
+    "translation": "değiştirmek",
+    "definition": "“change”, Türkçede “değiştirmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “change” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "choose",
+    "translation": "seçmek",
+    "definition": "“choose”, Türkçede “seçmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “choose” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "comfortable",
+    "translation": "rahat",
+    "definition": "“comfortable”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “rahat” demektir.",
+    "example": "I learned the word “comfortable” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "continue",
+    "translation": "devam etmek",
+    "definition": "“continue”, Türkçede “devam etmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “continue” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "different",
+    "translation": "farklı",
+    "definition": "“different”, bir kişi veya şeyin niteliğini anlatır; Türkçede “farklı” demektir.",
+    "example": "I learned the word “different” today.",
+    "synonyms": [
+      "distinct",
+      "unlike"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "early",
+    "translation": "erken",
+    "definition": "“early”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “erken” anlamına gelir.",
+    "example": "I learned the word “early” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "excited",
+    "translation": "heyecanlı",
+    "definition": "“excited”, bir kişi veya şeyin niteliğini anlatır; Türkçede “heyecanlı” demektir.",
+    "example": "I learned the word “excited” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "expensive",
+    "translation": "pahalı",
+    "definition": "“expensive”, bir kişi veya şeyin niteliğini anlatır; Türkçede “pahalı” demektir.",
+    "example": "I learned the word “expensive” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "friendly",
+    "translation": "arkadaş canlısı",
+    "definition": "“friendly”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “arkadaş canlısı” anlamına gelir.",
+    "example": "I learned the word “friendly” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "future",
+    "translation": "gelecek",
+    "definition": "“future”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “gelecek” demektir.",
+    "example": "I learned the word “future” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "important",
+    "translation": "önemli",
+    "definition": "“important”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “önemli” demektir.",
+    "example": "I learned the word “important” today.",
+    "synonyms": [
+      "significant",
+      "essential"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "language",
+    "translation": "dil",
+    "definition": "“language”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “dil” demektir.",
+    "example": "I learned the word “language” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "learn",
+    "translation": "öğrenmek",
+    "definition": "“learn”, Türkçede “öğrenmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “learn” today.",
+    "synonyms": [
+      "study",
+      "discover"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "maybe",
+    "translation": "belki",
+    "definition": "“maybe”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “belki” anlamına gelir.",
+    "example": "I learned the word “maybe” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "practice",
+    "translation": "alıştırma yapmak",
+    "definition": "“practice”, Türkçede “alıştırma yapmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “practice” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "remember",
+    "translation": "hatırlamak",
+    "definition": "“remember”, Türkçede “hatırlamak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “remember” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "return",
+    "translation": "geri dönmek",
+    "definition": "“return”, Türkçede “geri dönmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “return” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "together",
+    "translation": "birlikte",
+    "definition": "“together”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “birlikte” anlamına gelir.",
+    "example": "I learned the word “together” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "weather",
+    "translation": "hava durumu",
+    "definition": "“weather”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “hava durumu” demektir.",
+    "example": "I learned the word “weather” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "weekend",
+    "translation": "hafta sonu",
+    "definition": "“weekend”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “hafta sonu” demektir.",
+    "example": "I learned the word “weekend” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "wonderful",
+    "translation": "harika",
+    "definition": "“wonderful”, bir kişi veya şeyin niteliğini anlatır; Türkçede “harika” demektir.",
+    "example": "I learned the word “wonderful” today.",
+    "synonyms": [
+      "excellent",
+      "marvellous"
+    ]
+  },
+  {
+    "level": "A2",
+    "word": "without",
+    "translation": "olmadan",
+    "definition": "“without”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “olmadan” anlamına gelir.",
+    "example": "I learned the word “without” today.",
+    "synonyms": []
+  },
+  {
+    "level": "A2",
+    "word": "world",
+    "translation": "dünya",
+    "definition": "“world”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “dünya” demektir.",
+    "example": "People around the world use the internet.",
+    "synonyms": [
+      "earth",
+      "globe",
+      "planet"
+    ]
+  },
+  {
+    "level": "B1",
+    "word": "achieve",
+    "translation": "başarmak",
+    "definition": "“achieve”, Türkçede “başarmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “achieve” today.",
+    "synonyms": [
+      "accomplish",
+      "attain"
+    ]
+  },
+  {
+    "level": "B1",
+    "word": "advice",
+    "translation": "tavsiye",
+    "definition": "“advice”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “tavsiye” demektir.",
+    "example": "I learned the word “advice” today.",
+    "synonyms": [
+      "guidance",
+      "recommendation"
+    ]
+  },
+  {
+    "level": "B1",
+    "word": "although",
+    "translation": "rağmen",
+    "definition": "“although”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “rağmen” anlamına gelir.",
+    "example": "I learned the word “although” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "behavior",
+    "translation": "davranış",
+    "definition": "“behavior”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “davranış” demektir.",
+    "example": "I learned the word “behavior” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "challenge",
+    "translation": "zorluk",
+    "definition": "“challenge”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “zorluk” demektir.",
+    "example": "I learned the word “challenge” today.",
+    "synonyms": [
+      "difficulty",
+      "test"
+    ]
+  },
+  {
+    "level": "B1",
+    "word": "environment",
+    "translation": "çevre",
+    "definition": "“environment”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “çevre” demektir.",
+    "example": "Everyone can help protect the environment.",
+    "synonyms": [
+      "surroundings",
+      "setting"
+    ]
+  },
+  {
+    "level": "B1",
+    "word": "improve",
+    "translation": "geliştirmek",
+    "definition": "“improve”, Türkçede “geliştirmek” anlamına gelen bir eylemdir.",
+    "example": "Reading every day can improve your vocabulary.",
+    "synonyms": [
+      "develop",
+      "enhance"
+    ]
+  },
+  {
+    "level": "B1",
+    "word": "opportunity",
+    "translation": "fırsat",
+    "definition": "“opportunity”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “fırsat” demektir.",
+    "example": "This course is a great opportunity to practise English.",
+    "synonyms": [
+      "possibility",
+      "chance"
+    ]
+  },
+  {
+    "level": "B1",
+    "word": "relationship",
+    "translation": "ilişki",
+    "definition": "“relationship”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “ilişki” demektir.",
+    "example": "I learned the word “relationship” today.",
+    "synonyms": [
+      "connection",
+      "association"
+    ]
+  },
+  {
+    "level": "B1",
+    "word": "solution",
+    "translation": "çözüm",
+    "definition": "“solution”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “çözüm” demektir.",
+    "example": "We found a simple solution to the problem.",
+    "synonyms": [
+      "answer",
+      "resolution"
+    ]
+  },
+  {
+    "level": "B1",
+    "word": "suggest",
+    "translation": "önermek",
+    "definition": "“suggest”, Türkçede “önermek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “suggest” today.",
+    "synonyms": [
+      "propose",
+      "recommend"
+    ]
+  },
+  {
+    "level": "B1",
+    "word": "experience",
+    "translation": "deneyim",
+    "definition": "“experience”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “deneyim” demektir.",
+    "example": "The trip was a wonderful experience.",
+    "synonyms": [
+      "event",
+      "knowledge"
+    ]
+  },
+  {
+    "level": "B1",
+    "word": "advantage",
+    "translation": "avantaj",
+    "definition": "“advantage”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “avantaj” demektir.",
+    "example": "I learned the word “advantage” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "apply",
+    "translation": "başvurmak",
+    "definition": "“apply”, Türkçede “başvurmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “apply” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "attend",
+    "translation": "katılmak",
+    "definition": "“attend”, Türkçede “katılmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “attend” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "aware",
+    "translation": "farkında",
+    "definition": "“aware”, bir kişi veya şeyin niteliğini anlatır; Türkçede “farkında” demektir.",
+    "example": "I learned the word “aware” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "cause",
+    "translation": "neden olmak",
+    "definition": "“cause”, Türkçede “neden olmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “cause” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "compare",
+    "translation": "karşılaştırmak",
+    "definition": "“compare”, Türkçede “karşılaştırmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “compare” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "community",
+    "translation": "topluluk",
+    "definition": "“community”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “topluluk” demektir.",
+    "example": "I learned the word “community” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "consider",
+    "translation": "düşünmek",
+    "definition": "“consider”, Türkçede “düşünmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “consider” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "create",
+    "translation": "oluşturmak",
+    "definition": "“create”, Türkçede “oluşturmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “create” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "culture",
+    "translation": "kültür",
+    "definition": "“culture”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “kültür” demektir.",
+    "example": "I learned the word “culture” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "develop",
+    "translation": "geliştirmek",
+    "definition": "“develop”, Türkçede “geliştirmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “develop” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "education",
+    "translation": "eğitim",
+    "definition": "“education”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “eğitim” demektir.",
+    "example": "I learned the word “education” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "effect",
+    "translation": "etki",
+    "definition": "“effect”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “etki” demektir.",
+    "example": "I learned the word “effect” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "expect",
+    "translation": "beklemek",
+    "definition": "“expect”, Türkçede “beklemek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “expect” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "foreign",
+    "translation": "yabancı",
+    "definition": "“foreign”, bir kişi veya şeyin niteliğini anlatır; Türkçede “yabancı” demektir.",
+    "example": "I learned the word “foreign” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "goal",
+    "translation": "hedef",
+    "definition": "“goal”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “hedef” demektir.",
+    "example": "I learned the word “goal” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "however",
+    "translation": "ancak",
+    "definition": "“however”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “ancak” anlamına gelir.",
+    "example": "I learned the word “however” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "include",
+    "translation": "içermek",
+    "definition": "“include”, Türkçede “içermek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “include” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "increase",
+    "translation": "artırmak",
+    "definition": "“increase”, Türkçede “artırmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “increase” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "instead",
+    "translation": "yerine",
+    "definition": "“instead”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “yerine” anlamına gelir.",
+    "example": "I learned the word “instead” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "manage",
+    "translation": "yönetmek",
+    "definition": "“manage”, Türkçede “yönetmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “manage” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "necessary",
+    "translation": "gerekli",
+    "definition": "“necessary”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “gerekli” demektir.",
+    "example": "I learned the word “necessary” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "offer",
+    "translation": "teklif etmek",
+    "definition": "“offer”, Türkçede “teklif etmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “offer” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "prevent",
+    "translation": "önlemek",
+    "definition": "“prevent”, Türkçede “önlemek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “prevent” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "provide",
+    "translation": "sağlamak",
+    "definition": "“provide”, Türkçede “sağlamak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “provide” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "reduce",
+    "translation": "azaltmak",
+    "definition": "“reduce”, Türkçede “azaltmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “reduce” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "several",
+    "translation": "birkaç",
+    "definition": "“several”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “birkaç” anlamına gelir.",
+    "example": "I learned the word “several” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "similar",
+    "translation": "benzer",
+    "definition": "“similar”, bir kişi veya şeyin niteliğini anlatır; Türkçede “benzer” demektir.",
+    "example": "I learned the word “similar” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "support",
+    "translation": "desteklemek",
+    "definition": "“support”, Türkçede “desteklemek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “support” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B1",
+    "word": "toward",
+    "translation": "-e doğru",
+    "definition": "“toward”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “-e doğru” demektir.",
+    "example": "I learned the word “toward” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "accurate",
+    "translation": "doğru, kesin",
+    "definition": "“accurate”, bir kişi veya şeyin niteliğini anlatır; Türkçede “doğru, kesin” demektir.",
+    "example": "I learned the word “accurate” today.",
+    "synonyms": [
+      "correct",
+      "precise"
+    ]
+  },
+  {
+    "level": "B2",
+    "word": "approach",
+    "translation": "yaklaşım",
+    "definition": "“approach”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “yaklaşım” demektir.",
+    "example": "I learned the word “approach” today.",
+    "synonyms": [
+      "method",
+      "way"
+    ]
+  },
+  {
+    "level": "B2",
+    "word": "benefit",
+    "translation": "fayda",
+    "definition": "“benefit”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “fayda” demektir.",
+    "example": "I learned the word “benefit” today.",
+    "synonyms": [
+      "advantage",
+      "gain"
+    ]
+  },
+  {
+    "level": "B2",
+    "word": "consequence",
+    "translation": "sonuç",
+    "definition": "“consequence”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “sonuç” demektir.",
+    "example": "I learned the word “consequence” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "efficient",
+    "translation": "verimli",
+    "definition": "“efficient”, bir kişi veya şeyin niteliğini anlatır; Türkçede “verimli” demektir.",
+    "example": "I learned the word “efficient” today.",
+    "synonyms": [
+      "effective",
+      "productive"
+    ]
+  },
+  {
+    "level": "B2",
+    "word": "essential",
+    "translation": "gerekli",
+    "definition": "“essential”, bir kişi veya şeyin niteliğini anlatır; Türkçede “gerekli” demektir.",
+    "example": "I learned the word “essential” today.",
+    "synonyms": [
+      "necessary",
+      "vital"
+    ]
+  },
+  {
+    "level": "B2",
+    "word": "establish",
+    "translation": "kurmak",
+    "definition": "“establish”, Türkçede “kurmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “establish” today.",
+    "synonyms": [
+      "create",
+      "found"
+    ]
+  },
+  {
+    "level": "B2",
+    "word": "impact",
+    "translation": "etki",
+    "definition": "“impact”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “etki” demektir.",
+    "example": "I learned the word “impact” today.",
+    "synonyms": [
+      "effect",
+      "influence"
+    ]
+  },
+  {
+    "level": "B2",
+    "word": "maintain",
+    "translation": "sürdürmek",
+    "definition": "“maintain”, Türkçede “sürdürmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “maintain” today.",
+    "synonyms": [
+      "preserve",
+      "continue"
+    ]
+  },
+  {
+    "level": "B2",
+    "word": "occur",
+    "translation": "meydana gelmek",
+    "definition": "“occur”, Türkçede “meydana gelmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “occur” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "reliable",
+    "translation": "güvenilir",
+    "definition": "“reliable”, bir kişi veya şeyin niteliğini anlatır; Türkçede “güvenilir” demektir.",
+    "example": "We need a reliable source of information.",
+    "synonyms": [
+      "dependable",
+      "trustworthy"
+    ]
+  },
+  {
+    "level": "B2",
+    "word": "require",
+    "translation": "gerektirmek",
+    "definition": "“require”, Türkçede “gerektirmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “require” today.",
+    "synonyms": [
+      "need",
+      "demand"
+    ]
+  },
+  {
+    "level": "B2",
+    "word": "alternative",
+    "translation": "alternatif",
+    "definition": "“alternative”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “alternatif” demektir.",
+    "example": "I learned the word “alternative” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "analyze",
+    "translation": "çözümlemek",
+    "definition": "“analyze”, Türkçede “çözümlemek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “analyze” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "annual",
+    "translation": "yıllık",
+    "definition": "“annual”, bir kişi veya şeyin niteliğini anlatır; Türkçede “yıllık” demektir.",
+    "example": "I learned the word “annual” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "assume",
+    "translation": "varsaymak",
+    "definition": "“assume”, Türkçede “varsaymak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “assume” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "aware",
+    "translation": "farkında",
+    "definition": "“aware”, bir kişi veya şeyin niteliğini anlatır; Türkçede “farkında” demektir.",
+    "example": "I learned the word “aware” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "capacity",
+    "translation": "kapasite",
+    "definition": "“capacity”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “kapasite” demektir.",
+    "example": "I learned the word “capacity” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "circumstance",
+    "translation": "koşul",
+    "definition": "“circumstance”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “koşul” demektir.",
+    "example": "I learned the word “circumstance” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "commit",
+    "translation": "taahhüt etmek",
+    "definition": "“commit”, Türkçede “taahhüt etmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “commit” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "complex",
+    "translation": "karmaşık",
+    "definition": "“complex”, bir kişi veya şeyin niteliğini anlatır; Türkçede “karmaşık” demektir.",
+    "example": "I learned the word “complex” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "contribute",
+    "translation": "katkıda bulunmak",
+    "definition": "“contribute”, Türkçede “katkıda bulunmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “contribute” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "demonstrate",
+    "translation": "göstermek",
+    "definition": "“demonstrate”, Türkçede “göstermek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “demonstrate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "determine",
+    "translation": "belirlemek",
+    "definition": "“determine”, Türkçede “belirlemek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “determine” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "distribute",
+    "translation": "dağıtmak",
+    "definition": "“distribute”, Türkçede “dağıtmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “distribute” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "economic",
+    "translation": "ekonomik",
+    "definition": "“economic”, bir kişi veya şeyin niteliğini anlatır; Türkçede “ekonomik” demektir.",
+    "example": "I learned the word “economic” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "factor",
+    "translation": "etken",
+    "definition": "“factor”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “etken” demektir.",
+    "example": "I learned the word “factor” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "feature",
+    "translation": "özellik",
+    "definition": "“feature”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “özellik” demektir.",
+    "example": "I learned the word “feature” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "financial",
+    "translation": "mali",
+    "definition": "“financial”, bir kişi veya şeyin niteliğini anlatır; Türkçede “mali” demektir.",
+    "example": "I learned the word “financial” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "function",
+    "translation": "işlev",
+    "definition": "“function”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “işlev” demektir.",
+    "example": "I learned the word “function” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "identify",
+    "translation": "tanımlamak",
+    "definition": "“identify”, Türkçede “tanımlamak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “identify” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "indicate",
+    "translation": "belirtmek",
+    "definition": "“indicate”, Türkçede “belirtmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “indicate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "method",
+    "translation": "yöntem",
+    "definition": "“method”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “yöntem” demektir.",
+    "example": "I learned the word “method” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "participate",
+    "translation": "katılmak",
+    "definition": "“participate”, Türkçede “katılmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “participate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "potential",
+    "translation": "potansiyel",
+    "definition": "“potential”, bir kişi veya şeyin niteliğini anlatır; Türkçede “potansiyel” demektir.",
+    "example": "I learned the word “potential” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "principle",
+    "translation": "ilke",
+    "definition": "“principle”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “ilke” demektir.",
+    "example": "I learned the word “principle” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "process",
+    "translation": "süreç",
+    "definition": "“process”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “süreç” demektir.",
+    "example": "I learned the word “process” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "represent",
+    "translation": "temsil etmek",
+    "definition": "“represent”, Türkçede “temsil etmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “represent” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "significant",
+    "translation": "önemli",
+    "definition": "“significant”, bir kişi veya şeyin niteliğini anlatır; Türkçede “önemli” demektir.",
+    "example": "I learned the word “significant” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "strategy",
+    "translation": "strateji",
+    "definition": "“strategy”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “strateji” demektir.",
+    "example": "I learned the word “strategy” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "structure",
+    "translation": "yapı",
+    "definition": "“structure”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “yapı” demektir.",
+    "example": "I learned the word “structure” today.",
+    "synonyms": []
+  },
+  {
+    "level": "B2",
+    "word": "vary",
+    "translation": "değişiklik göstermek",
+    "definition": "“vary”, Türkçede “değişiklik göstermek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “vary” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "ambiguous",
+    "translation": "belirsiz, muğlak",
+    "definition": "“ambiguous”, bir kişi veya şeyin niteliğini anlatır; Türkçede “belirsiz, muğlak” demektir.",
+    "example": "I learned the word “ambiguous” today.",
+    "synonyms": [
+      "unclear",
+      "vague"
+    ]
+  },
+  {
+    "level": "C1",
+    "word": "compelling",
+    "translation": "ikna edici",
+    "definition": "“compelling”, bir kişi veya şeyin niteliğini anlatır; Türkçede “ikna edici” demektir.",
+    "example": "I learned the word “compelling” today.",
+    "synonyms": [
+      "convincing",
+      "persuasive"
+    ]
+  },
+  {
+    "level": "C1",
+    "word": "conceive",
+    "translation": "tasarlamak",
+    "definition": "“conceive”, Türkçede “tasarlamak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “conceive” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "discrepancy",
+    "translation": "tutarsızlık",
+    "definition": "“discrepancy”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “tutarsızlık” demektir.",
+    "example": "I learned the word “discrepancy” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "inevitable",
+    "translation": "kaçınılmaz",
+    "definition": "“inevitable”, bir kişi veya şeyin niteliğini anlatır; Türkçede “kaçınılmaz” demektir.",
+    "example": "I learned the word “inevitable” today.",
+    "synonyms": [
+      "unavoidable",
+      "certain"
+    ]
+  },
+  {
+    "level": "C1",
+    "word": "notion",
+    "translation": "kavram",
+    "definition": "“notion”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “kavram” demektir.",
+    "example": "I learned the word “notion” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "perceive",
+    "translation": "algılamak",
+    "definition": "“perceive”, Türkçede “algılamak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “perceive” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "profound",
+    "translation": "derin",
+    "definition": "“profound”, bir kişi veya şeyin niteliğini anlatır; Türkçede “derin” demektir.",
+    "example": "I learned the word “profound” today.",
+    "synonyms": [
+      "deep",
+      "intense"
+    ]
+  },
+  {
+    "level": "C1",
+    "word": "reluctant",
+    "translation": "isteksiz",
+    "definition": "“reluctant”, bir kişi veya şeyin niteliğini anlatır; Türkçede “isteksiz” demektir.",
+    "example": "I learned the word “reluctant” today.",
+    "synonyms": [
+      "unwilling",
+      "hesitant"
+    ]
+  },
+  {
+    "level": "C1",
+    "word": "substantial",
+    "translation": "önemli ölçüde",
+    "definition": "“substantial”, bir kişi veya şeyin niteliğini anlatır; Türkçede “önemli ölçüde” demektir.",
+    "example": "I learned the word “substantial” today.",
+    "synonyms": [
+      "considerable",
+      "significant"
+    ]
+  },
+  {
+    "level": "C1",
+    "word": "undermine",
+    "translation": "zayıflatmak",
+    "definition": "“undermine”, Türkçede “zayıflatmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “undermine” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "versatile",
+    "translation": "çok yönlü",
+    "definition": "“versatile”, bir kişi veya şeyin niteliğini anlatır; Türkçede “çok yönlü” demektir.",
+    "example": "I learned the word “versatile” today.",
+    "synonyms": [
+      "adaptable",
+      "flexible"
+    ]
+  },
+  {
+    "level": "C1",
+    "word": "advocate",
+    "translation": "savunmak",
+    "definition": "“advocate”, Türkçede “savunmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “advocate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "allocate",
+    "translation": "tahsis etmek",
+    "definition": "“allocate”, Türkçede “tahsis etmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “allocate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "allege",
+    "translation": "iddia etmek",
+    "definition": "“allege”, Türkçede “iddia etmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “allege” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "coherent",
+    "translation": "tutarlı",
+    "definition": "“coherent”, bir kişi veya şeyin niteliğini anlatır; Türkçede “tutarlı” demektir.",
+    "example": "I learned the word “coherent” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "comprise",
+    "translation": "içermek",
+    "definition": "“comprise”, Türkçede “içermek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “comprise” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "contemplate",
+    "translation": "düşünüp taşınmak",
+    "definition": "“contemplate”, Türkçede “düşünüp taşınmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “contemplate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "contradict",
+    "translation": "çelişmek",
+    "definition": "“contradict”, Türkçede “çelişmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “contradict” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "criterion",
+    "translation": "ölçüt",
+    "definition": "“criterion”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “ölçüt” demektir.",
+    "example": "I learned the word “criterion” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "derive",
+    "translation": "türetmek",
+    "definition": "“derive”, Türkçede “türetmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “derive” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "diminish",
+    "translation": "azaltmak",
+    "definition": "“diminish”, Türkçede “azaltmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “diminish” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "disseminate",
+    "translation": "yaymak",
+    "definition": "“disseminate”, Türkçede “yaymak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “disseminate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "distort",
+    "translation": "çarpıtmak",
+    "definition": "“distort”, Türkçede “çarpıtmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “distort” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "empirical",
+    "translation": "deneysel",
+    "definition": "“empirical”, bir kişi veya şeyin niteliğini anlatır; Türkçede “deneysel” demektir.",
+    "example": "I learned the word “empirical” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "exacerbate",
+    "translation": "kötüleştirmek",
+    "definition": "“exacerbate”, Türkçede “kötüleştirmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “exacerbate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "facilitate",
+    "translation": "kolaylaştırmak",
+    "definition": "“facilitate”, Türkçede “kolaylaştırmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “facilitate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "fluctuate",
+    "translation": "dalgalanmak",
+    "definition": "“fluctuate”, Türkçede “dalgalanmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “fluctuate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "inherent",
+    "translation": "özünde bulunan",
+    "definition": "“inherent”, bir kişi veya şeyin niteliğini anlatır; Türkçede “özünde bulunan” demektir.",
+    "example": "I learned the word “inherent” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "integral",
+    "translation": "bütünleyici",
+    "definition": "“integral”, bir kişi veya şeyin niteliğini anlatır; Türkçede “bütünleyici” demektir.",
+    "example": "I learned the word “integral” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "intricate",
+    "translation": "karmaşık",
+    "definition": "“intricate”, bir kişi veya şeyin niteliğini anlatır; Türkçede “karmaşık” demektir.",
+    "example": "I learned the word “intricate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "manifest",
+    "translation": "açıkça göstermek",
+    "definition": "“manifest”, Türkçede “açıkça göstermek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “manifest” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "mitigate",
+    "translation": "hafifletmek",
+    "definition": "“mitigate”, Türkçede “hafifletmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “mitigate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "parameter",
+    "translation": "parametre",
+    "definition": "“parameter”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “parametre” demektir.",
+    "example": "I learned the word “parameter” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "preliminary",
+    "translation": "ön",
+    "definition": "“preliminary”, bir kişi veya şeyin niteliğini anlatır; Türkçede “ön” demektir.",
+    "example": "I learned the word “preliminary” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "prohibit",
+    "translation": "yasaklamak",
+    "definition": "“prohibit”, Türkçede “yasaklamak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “prohibit” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "reinforce",
+    "translation": "güçlendirmek",
+    "definition": "“reinforce”, Türkçede “güçlendirmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “reinforce” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "subsequent",
+    "translation": "sonraki",
+    "definition": "“subsequent”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “sonraki” demektir.",
+    "example": "I learned the word “subsequent” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "sustain",
+    "translation": "sürdürmek",
+    "definition": "“sustain”, Türkçede “sürdürmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “sustain” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "tangible",
+    "translation": "elle tutulur",
+    "definition": "“tangible”, bir kişi veya şeyin niteliğini anlatır; Türkçede “elle tutulur” demektir.",
+    "example": "I learned the word “tangible” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "validity",
+    "translation": "geçerlilik",
+    "definition": "“validity”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “geçerlilik” demektir.",
+    "example": "I learned the word “validity” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C1",
+    "word": "widespread",
+    "translation": "yaygın",
+    "definition": "“widespread”, bir kişi veya şeyin niteliğini anlatır; Türkçede “yaygın” demektir.",
+    "example": "I learned the word “widespread” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "albeit",
+    "translation": "her ne kadar",
+    "definition": "“albeit”, bir eylemin ne zaman, nasıl veya hangi koşulda olduğunu açıklar; “her ne kadar” anlamına gelir.",
+    "example": "I learned the word “albeit” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "conundrum",
+    "translation": "çetrefilli sorun",
+    "definition": "“conundrum”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “çetrefilli sorun” demektir.",
+    "example": "I learned the word “conundrum” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "delineate",
+    "translation": "sınırlarını çizmek",
+    "definition": "“delineate”, Türkçede “sınırlarını çizmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “delineate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "elucidate",
+    "translation": "açıklığa kavuşturmak",
+    "definition": "“elucidate”, Türkçede “açıklığa kavuşturmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “elucidate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "ephemeral",
+    "translation": "geçici",
+    "definition": "“ephemeral”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “geçici” demektir.",
+    "example": "I learned the word “ephemeral” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "equivocal",
+    "translation": "iki anlamlı",
+    "definition": "“equivocal”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “iki anlamlı” demektir.",
+    "example": "I learned the word “equivocal” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "juxtapose",
+    "translation": "yan yana koymak",
+    "definition": "“juxtapose”, Türkçede “yan yana koymak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “juxtapose” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "ostensible",
+    "translation": "görünürdeki",
+    "definition": "“ostensible”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “görünürdeki” demektir.",
+    "example": "I learned the word “ostensible” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "pragmatic",
+    "translation": "gerçekçi, uygulamalı",
+    "definition": "“pragmatic”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “gerçekçi, uygulamalı” demektir.",
+    "example": "I learned the word “pragmatic” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "reconcile",
+    "translation": "uzlaştırmak",
+    "definition": "“reconcile”, Türkçede “uzlaştırmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “reconcile” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "scrutinize",
+    "translation": "dikkatle incelemek",
+    "definition": "“scrutinize”, Türkçede “dikkatle incelemek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “scrutinize” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "ubiquitous",
+    "translation": "her yerde bulunan",
+    "definition": "“ubiquitous”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “her yerde bulunan” demektir.",
+    "example": "I learned the word “ubiquitous” today.",
+    "synonyms": [
+      "omnipresent",
+      "widespread"
+    ]
+  },
+  {
+    "level": "C2",
+    "word": "aberration",
+    "translation": "sapma",
+    "definition": "“aberration”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “sapma” demektir.",
+    "example": "I learned the word “aberration” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "acquiesce",
+    "translation": "razı olmak",
+    "definition": "“acquiesce”, Türkçede “razı olmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “acquiesce” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "arbitrary",
+    "translation": "keyfi",
+    "definition": "“arbitrary”, bir kişi veya şeyin niteliğini anlatır; Türkçede “keyfi” demektir.",
+    "example": "I learned the word “arbitrary” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "capricious",
+    "translation": "değişken, kaprisli",
+    "definition": "“capricious”, bir kişi veya şeyin niteliğini anlatır; Türkçede “değişken, kaprisli” demektir.",
+    "example": "I learned the word “capricious” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "cogent",
+    "translation": "inandırıcı",
+    "definition": "“cogent”, bir kişi veya şeyin niteliğini anlatır; Türkçede “inandırıcı” demektir.",
+    "example": "I learned the word “cogent” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "deference",
+    "translation": "saygı, itaat",
+    "definition": "“deference”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “saygı, itaat” demektir.",
+    "example": "I learned the word “deference” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "demur",
+    "translation": "itiraz etmek",
+    "definition": "“demur”, Türkçede “itiraz etmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “demur” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "enigma",
+    "translation": "gizem",
+    "definition": "“enigma”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “gizem” demektir.",
+    "example": "I learned the word “enigma” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "erudite",
+    "translation": "bilgili",
+    "definition": "“erudite”, bir kişi veya şeyin niteliğini anlatır; Türkçede “bilgili” demektir.",
+    "example": "I learned the word “erudite” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "exonerate",
+    "translation": "aklamak",
+    "definition": "“exonerate”, Türkçede “aklamak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “exonerate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "fastidious",
+    "translation": "titiz",
+    "definition": "“fastidious”, bir kişi veya şeyin niteliğini anlatır; Türkçede “titiz” demektir.",
+    "example": "I learned the word “fastidious” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "iconoclast",
+    "translation": "yerleşik görüşlere karşı çıkan",
+    "definition": "“iconoclast”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “yerleşik görüşlere karşı çıkan” demektir.",
+    "example": "I learned the word “iconoclast” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "impecunious",
+    "translation": "parasız",
+    "definition": "“impecunious”, bir kişi veya şeyin niteliğini anlatır; Türkçede “parasız” demektir.",
+    "example": "I learned the word “impecunious” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "intransigent",
+    "translation": "uzlaşmaz",
+    "definition": "“intransigent”, bir kişi veya şeyin niteliğini anlatır; Türkçede “uzlaşmaz” demektir.",
+    "example": "I learned the word “intransigent” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "laconic",
+    "translation": "özlü",
+    "definition": "“laconic”, bir kişi veya şeyin niteliğini anlatır; Türkçede “özlü” demektir.",
+    "example": "I learned the word “laconic” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "munificent",
+    "translation": "cömert",
+    "definition": "“munificent”, bir kişi veya şeyin niteliğini anlatır; Türkçede “cömert” demektir.",
+    "example": "I learned the word “munificent” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "obfuscate",
+    "translation": "anlaşılmaz kılmak",
+    "definition": "“obfuscate”, Türkçede “anlaşılmaz kılmak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “obfuscate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "obstinate",
+    "translation": "inatçı",
+    "definition": "“obstinate”, bir kişi veya şeyin niteliğini anlatır; Türkçede “inatçı” demektir.",
+    "example": "I learned the word “obstinate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "parsimonious",
+    "translation": "cimri",
+    "definition": "“parsimonious”, bir kişi veya şeyin niteliğini anlatır; Türkçede “cimri” demektir.",
+    "example": "I learned the word “parsimonious” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "recalcitrant",
+    "translation": "itaatsiz",
+    "definition": "“recalcitrant”, bir kişi veya şeyin niteliğini anlatır; Türkçede “itaatsiz” demektir.",
+    "example": "I learned the word “recalcitrant” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "recondite",
+    "translation": "anlaşılması güç",
+    "definition": "“recondite”, bir kişi, yer, nesne, durum ya da fikri adlandırır; Türkçede “anlaşılması güç” demektir.",
+    "example": "I learned the word “recondite” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "repudiate",
+    "translation": "reddetmek",
+    "definition": "“repudiate”, Türkçede “reddetmek” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “repudiate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "sagacious",
+    "translation": "bilge",
+    "definition": "“sagacious”, bir kişi veya şeyin niteliğini anlatır; Türkçede “bilge” demektir.",
+    "example": "I learned the word “sagacious” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "sanguine",
+    "translation": "iyimser",
+    "definition": "“sanguine”, bir kişi veya şeyin niteliğini anlatır; Türkçede “iyimser” demektir.",
+    "example": "I learned the word “sanguine” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "spurious",
+    "translation": "sahte",
+    "definition": "“spurious”, bir kişi veya şeyin niteliğini anlatır; Türkçede “sahte” demektir.",
+    "example": "I learned the word “spurious” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "transient",
+    "translation": "geçici",
+    "definition": "“transient”, bir kişi veya şeyin niteliğini anlatır; Türkçede “geçici” demektir.",
+    "example": "I learned the word “transient” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "trenchant",
+    "translation": "keskin",
+    "definition": "“trenchant”, bir kişi veya şeyin niteliğini anlatır; Türkçede “keskin” demektir.",
+    "example": "I learned the word “trenchant” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "venerate",
+    "translation": "saygı duymak",
+    "definition": "“venerate”, Türkçede “saygı duymak” anlamına gelen bir eylemdir.",
+    "example": "I learned the word “venerate” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "vociferous",
+    "translation": "gürültülü",
+    "definition": "“vociferous”, bir kişi veya şeyin niteliğini anlatır; Türkçede “gürültülü” demektir.",
+    "example": "I learned the word “vociferous” today.",
+    "synonyms": []
+  },
+  {
+    "level": "C2",
+    "word": "zealous",
+    "translation": "gayretli",
+    "definition": "“zealous”, bir kişi veya şeyin niteliğini anlatır; Türkçede “gayretli” demektir.",
+    "example": "I learned the word “zealous” today.",
+    "synonyms": []
+  }
+]

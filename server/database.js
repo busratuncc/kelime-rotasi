@@ -1,0 +1,63 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { Pool } = require('pg');
+
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+async function initDatabase() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id BIGSERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      phone TEXT NOT NULL,
+      start_level TEXT NOT NULL CHECK (start_level IN ('A1','A2','B1','B2','C1','C2')),
+      password_hash TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS words (
+      id BIGSERIAL PRIMARY KEY,
+      level TEXT NOT NULL CHECK (level IN ('A1','A2','B1','B2','C1','C2')),
+      word TEXT NOT NULL,
+      translation TEXT NOT NULL,
+      definition TEXT NOT NULL,
+      example TEXT NOT NULL,
+      synonyms JSONB NOT NULL DEFAULT '[]'::jsonb,
+      owner_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS words_global_unique
+      ON words(level, lower(word)) WHERE owner_id IS NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS words_custom_unique
+      ON words(owner_id, level, lower(word)) WHERE owner_id IS NOT NULL;
+    CREATE TABLE IF NOT EXISTS progress (
+      user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      word_id BIGINT NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+      learned_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY (user_id, word_id)
+    );
+    CREATE INDEX IF NOT EXISTS progress_user_idx ON progress(user_id, learned_at DESC);
+  `);
+
+  const wordsPath = path.join(__dirname, '..', 'data', 'words.json');
+  const words = JSON.parse(fs.readFileSync(wordsPath, 'utf8'));
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    for (const item of words) {
+      await client.query(
+        `INSERT INTO words (level, word, translation, definition, example, synonyms)
+         VALUES ($1,$2,$3,$4,$5,$6::jsonb) ON CONFLICT DO NOTHING`,
+        [item.level, item.word, item.translation, item.definition, item.example, JSON.stringify(item.synonyms)]
+      );
+    }
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { pool, initDatabase };
