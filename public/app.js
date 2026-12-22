@@ -4,9 +4,21 @@ const $ = id => document.getElementById(id);
 const state = { user: null, page: 'dashboard', currentLevel: 'A1', index: 0, revealed: false, words: {}, learned: new Set() };
 const screenStorageKey = 'kelimerotasi_screen_v1';
 
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Page navigation still works when storage is blocked. */ }
+}
+
+function storageRemove(key) {
+  try { localStorage.removeItem(key); } catch { /* Storage can be unavailable in restricted browser modes. */ }
+}
+
 function saveScreen() {
   if (!state.user) return;
-  localStorage.setItem(screenStorageKey, JSON.stringify({ userId: String(state.user.id), page: state.page, level: state.currentLevel, index: state.index, revealed: state.revealed }));
+  storageSet(screenStorageKey, JSON.stringify({ userId: String(state.user.id), page: state.page, level: state.currentLevel, index: state.index, revealed: state.revealed }));
 }
 
 async function api(path, options = {}) {
@@ -130,8 +142,8 @@ async function startSession(user) {
   try {
     await loadUserData();
     let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(screenStorageKey) || 'null'); }
-    catch { localStorage.removeItem(screenStorageKey); }
+    try { saved = JSON.parse(storageGet(screenStorageKey) || 'null'); }
+    catch { storageRemove(screenStorageKey); }
     if (saved?.userId === String(user.id)) {
       if (levels.includes(saved.level)) state.currentLevel = saved.level;
       state.index = Math.max(0, Number(saved.index) || 0);
@@ -305,7 +317,7 @@ async function logout() {
   state.words = {};
   state.learned.clear();
   state.page = 'dashboard';
-  localStorage.removeItem(screenStorageKey);
+  storageRemove(screenStorageKey);
   showAuth('login');
 }
 
@@ -391,14 +403,14 @@ function wireEvents() {
   $('themeBtn').onclick = () => {
     const dark = document.documentElement.dataset.theme !== 'dark';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    localStorage.setItem('kelimerotasi_theme', dark ? 'dark' : 'light');
+    storageSet('kelimerotasi_theme', dark ? 'dark' : 'light');
     $('themeBtn').textContent = dark ? '☀' : '☾';
   };
 }
 
 async function boot() {
   wireEvents();
-  if (localStorage.getItem('kelimerotasi_theme') === 'dark') {
+  if (storageGet('kelimerotasi_theme') === 'dark') {
     document.documentElement.dataset.theme = 'dark';
     $('themeBtn').textContent = '☀';
   }

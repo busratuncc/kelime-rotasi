@@ -32,7 +32,13 @@ app.use(helmet({
 }));
 app.use(express.json({ limit: '30kb' }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use(express.static(path.join(__dirname, '..', 'public'), {
+  setHeaders(res, filePath) {
+    if (path.basename(filePath) === 'index.html' || path.basename(filePath) === 'app.js') {
+      res.setHeader('Cache-Control', 'no-store');
+    }
+  }
+}));
 
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false });
 const resetLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false });
