@@ -300,7 +300,7 @@ async function speakEnglish(text) {
     voices = speechSynthesis.getVoices();
   }
   const voice = voices.find(item => /^en(?:-|_|$)/i.test(item.lang));
-  if (!voice) return notify('Bu cihazda İngilizce ses yüklü değil.');
+  if (!voice) return;
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = voice.lang;

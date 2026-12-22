@@ -206,10 +206,10 @@ export default function App() {
     try {
       const voices = await Speech.getAvailableVoicesAsync();
       const voice = voices.find(item => /^en(?:-|_|$)/i.test(item.language));
-      if (!voice) { setMessage('Bu cihazda İngilizce ses yüklü değil.'); return; }
+      if (!voice) return;
       await Speech.stop();
       Speech.speak(text, { language: voice.language, voice: voice.identifier });
-    } catch { setMessage('İngilizce ses kullanılamıyor.'); }
+    } catch { /* Keep pronunciation silent when the device has no English voice. */ }
   }
 
   async function markLearned() {
