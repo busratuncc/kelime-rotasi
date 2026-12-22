@@ -23,7 +23,7 @@ COOKIE_SECURE=true
 PUBLIC_APP_URL=https://akilliotoservis.com.tr/kelime-rotasi
 ```
 
-Parola sıfırlama ve e-posta doğrulaması için SMTP ayarlarını doldurun. Gmail kullanırken `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`; `SMTP_USER` ve `SMTP_FROM` Gmail adresin, `SMTP_PASS` ise Google App Password olmalıdır. Google hesabında 2 adımlı doğrulamayı açıp bir uygulama şifresi üretin; normal Gmail parolanı kullanmayın. Son olarak `EMAIL_VERIFICATION_REQUIRED=true` yapıp `docker compose -p kelime-rotasi -f docker-compose.yml -f deploy/docker-compose.caddy.yml up -d --force-recreate app` çalıştırın. `.env` dosyasını Git’e eklemeyin.
+Parola sıfırlama ve e-posta doğrulaması için `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`, `SMTP_USER=resend` kullanılır. `SMTP_PASS` Resend API anahtarı, `SMTP_FROM` ise Resend’te doğrulanmış gönderen adresi olmalıdır. Sunucudaki çalışan Oto Servis yapılandırmasıyla aynı SMTP hesabı kullanılabilir; gönderen adını Kelime Rotası olarak ayarlayın. `EMAIL_VERIFICATION_REQUIRED=true` yapıp `docker compose -p kelime-rotasi -f docker-compose.yml -f deploy/docker-compose.caddy.yml up -d --force-recreate app` çalıştırın. `.env` dosyasını Git’e eklemeyin.
 
 ```sh
 docker compose -p kelime-rotasi \
