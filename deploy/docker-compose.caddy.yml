@@ -1,11 +1,13 @@
 services:
   app:
     networks:
+      default: {}
       caddy:
         aliases:
           - kelime-rotasi-app
 
 networks:
+  default: {}
   caddy:
     external: true
     name: akilli-oto-servis-prod_default
