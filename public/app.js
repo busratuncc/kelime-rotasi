@@ -22,7 +22,7 @@ function saveScreen() {
 }
 
 async function api(path, options = {}) {
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`api${path}`, {
     credentials: 'same-origin',
     ...options,
     headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) }
@@ -76,7 +76,7 @@ function switchAuth(mode) {
 }
 
 async function populateCountryCodes() {
-  const response = await fetch('/countries.json');
+  const response = await fetch('countries.json');
   if (!response.ok) throw new Error('Ülke kodları yüklenemedi.');
   const countries = await response.json();
   const select = $('countryCode');
@@ -293,7 +293,7 @@ async function resetPassword() {
   button.disabled = true;
   try {
     const result = await api('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token: $('resetToken').value, password }) });
-    history.replaceState({}, '', '/');
+    history.replaceState({}, '', './');
     showAuth('login');
     notify(result.message);
   } catch (error) { notify(error.message); }
@@ -354,7 +354,7 @@ function wireEvents() {
   $('loginBtn').onclick = login;
   $('registerBtn').onclick = register;
   $('forgotLink').onclick = event => { event.preventDefault(); showForgot(); };
-  $('backFromForgot').onclick = () => { history.replaceState({}, '', '/'); showAuth('login'); };
+  $('backFromForgot').onclick = () => { history.replaceState({}, '', './'); showAuth('login'); };
   $('sendResetBtn').onclick = sendResetLink;
   $('resetBtn').onclick = resetPassword;
   $('closeLegal').onclick = () => $('legalDialog').close();

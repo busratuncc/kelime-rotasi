@@ -1,8 +1,12 @@
-# VPS dağıtımı
+# VPS dağıtımı: mevcut siteyi koruyarak alt yola ekleme
 
-Bu dağıtım Docker Compose ile Express API ve PostgreSQL’i çalıştırır. Alan adının DNS A kaydı VPS’in IPv4 adresine yönlenmelidir. VPS’te Docker Engine ve Docker Compose eklentisi kurulu olmalıdır.
+Kelime Rotası `https://akilliotoservis.com.tr/kelime-rotasi/` altında çalışacak şekilde hazırlanır. Mevcut site kök URL’de (`/`) kalır. Nginx yapılandırmasına yalnızca `/kelime-rotasi` için iki konum kuralı eklenir; kök site kuralını değiştirmeyin veya uygulamayı `/` konumuna proxy etmeyin.
 
-## Uygulamayı başlatma
+Bu yöntem, mevcut domain için HTTPS’i sonlandıran web sunucusunun Nginx olması ve VPS’teki uygulama portuna erişebilmesi koşuluyla çalışır. Kök site başka sunucudaysa bu iki kural o sunucunun reverse proxy’sine eklenmelidir; yalnızca DNS kaydı değiştirmek alt yolu yönlendirmez.
+
+## Uygulama sunucusu
+
+VPS’te Docker Engine ve Docker Compose kurulu olmalıdır:
 
 ```sh
 git clone https://github.com/busratuncc/kelime-rotasi.git
@@ -10,53 +14,51 @@ cd kelime-rotasi
 cp .env.example .env
 ```
 
-`.env` içinde güçlü ve benzersiz `POSTGRES_PASSWORD` ile en az 32 karakterlik rastgele `JWT_SECRET` belirleyin. Ardından aşağıdaki üretim değerlerini girin:
+`.env` içinde güçlü, benzersiz `POSTGRES_PASSWORD` ve en az 32 karakterlik rastgele `JWT_SECRET` belirleyin. Aşağıdaki üretim değerlerini girin:
 
 ```env
-APP_PORT=3000
+APP_BIND=127.0.0.1
+APP_PORT=3001
 COOKIE_SECURE=true
-PUBLIC_APP_URL=https://ALANADINIZ
+PUBLIC_APP_URL=https://akilliotoservis.com.tr/kelime-rotasi
 ```
 
-Parola sıfırlama e-postaları için `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` ve `SMTP_FROM` değerlerini de girin. `.env` dosyasını Git’e eklemeyin.
+Parola sıfırlama için `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` ve `SMTP_FROM` ayarlarını da doldurun. `.env` dosyasını Git’e eklemeyin.
 
 ```sh
 docker compose up --build -d
 docker compose ps
-curl http://127.0.0.1:3000/api/health
+curl http://127.0.0.1:3001/api/health
 ```
 
-PostgreSQL için Compose içindeki `postgres_data` volume’u kalıcıdır. Düzenli yedek alın; `docker compose down -v` bu veriyi siler.
+Kelime Rotası yalnızca VPS’in loopback arayüzündeki 3001 portunda dinler. PostgreSQL internete port açmaz; verisi `postgres_data` volume’ünde kalır. Düzenli yedek alın; `docker compose down -v` veriyi siler.
 
-## HTTPS ters proxy
+## Mevcut HTTPS siteye alt yol ekleme
 
-İnternete yalnızca HTTPS reverse proxy’yi açın. App servisini internete açık bırakmayın; Compose portunu loopback’e bağlayın:
-
-```yaml
-ports:
-  - "127.0.0.1:3000:3000"
-```
-
-Nginx sunucu bloğunda alan adını kullanın ve trafiği yerel API’ye aktarın:
+`akilliotoservis.com.tr` için var olan Nginx `server` bloğuna yalnızca aşağıdaki kuralları ekleyin. Bu kurallar `/` isteğini değiştirmez:
 
 ```nginx
-server {
-    listen 80;
-    server_name ALANADINIZ;
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
+location = /kelime-rotasi {
+    return 301 /kelime-rotasi/;
+}
+
+location ^~ /kelime-rotasi/ {
+    proxy_pass http://127.0.0.1:3001/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
 }
 ```
 
-Sunucuda TLS sertifikası kurduktan sonra HTTPS’i zorunlu kılın. Mobil uygulamadaki `mobile/.env` dosyasında `EXPO_PUBLIC_API_URL=https://ALANADINIZ` ayarlayın ve APK’yı yeniden oluşturun. Mobil uygulamanın API adresi derleme sırasında pakete dahil edilir.
+`proxy_pass` sonundaki `/`, `/kelime-rotasi/` önekini uygulama servisine iletmeden çıkarır. Böylece uygulama kendi içinde `/api` ve statik dosyaları işler. Nginx yapılandırmasını yeniden yüklemeden önce `nginx -t` ile doğrulayın.
 
-## İlk kurulum notları
+Mobil uygulama için `mobile/.env` içindeki `EXPO_PUBLIC_API_URL=https://akilliotoservis.com.tr/kelime-rotasi` olmalı; APK bu adresle yeniden derlenmelidir. Bu değer pakete yazılır ve gizli bilgi değildir.
 
-- Gerçek alan adını `ALANADINIZ` yerine yazın; örnekteki değerleri çalıştırmayın.
-- `COOKIE_SECURE=true` HTTPS arkasında web oturumu çerezini korur. Mobil uygulama API isteklerinde ayrıca Bearer oturum anahtarı kullanır.
-- Gizlilik metnindeki veri sorumlusu, iletişim ve sağlayıcı bilgilerini uygulama yayımlanmadan önce tamamlayın.
-- İlk çalıştırmada başlangıç kelimeleri otomatik eklenir. Var olan kelime ve kullanıcı verileri sonraki başlangıçlarda korunur.
+## Güvenli sınır
+
+- Kök site için var olan `location /`, belge kökü, uygulama servisi ve veritabanına dokunmayın.
+- Önce yalnızca `kelime-rotasi` servisinin çalıştığını ve `/kelime-rotasi/api/health` yanıtını kontrol edin.
+- Gerçek alan adı ve SSH hedefi netleşmeden Nginx veya VPS yapılandırmasını değiştirmeyin.
+- Gizlilik metnindeki veri sorumlusu ve sağlayıcı bilgilerini yayından önce tamamlayın.
