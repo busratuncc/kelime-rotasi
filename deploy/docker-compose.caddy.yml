@@ -1,4 +1,9 @@
 services:
+  db:
+    networks:
+      default:
+        aliases:
+          - kelime-rotasi-db
   app:
     networks:
       default: {}

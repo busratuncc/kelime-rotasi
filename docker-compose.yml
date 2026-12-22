@@ -24,7 +24,7 @@ services:
       PORT: 3000
       NODE_ENV: production
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
-      DATABASE_URL: postgres://${POSTGRES_USER:-kelime_rotasi}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-kelime_rotasi}
+      DATABASE_URL: postgres://${POSTGRES_USER:-kelime_rotasi}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@${DB_HOST:-db}:5432/${POSTGRES_DB:-kelime_rotasi}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:3000}
       SMTP_HOST: ${SMTP_HOST:-}
