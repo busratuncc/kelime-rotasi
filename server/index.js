@@ -238,7 +238,7 @@ app.post('/api/words', requireUser, async (req, res, next) => {
       : String(req.body.synonyms || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 10);
     if (!levels.has(level) || !word || !translation) return res.status(400).json({ error: 'Seviye, İngilizce kelime ve Türkçe anlam gerekli.' });
     if (word.length > 100 || translation.length > 200) return res.status(400).json({ error: 'Kelime alanı çok uzun.' });
-    const autoDefinition = `“${word}”, Türkçede “${translation}” anlamına gelir. Bu kelimeyi bu anlamı ifade etmek için kullanabilirsin.`;
+    const autoDefinition = `“${word}”, İngilizcede “${translation}” anlamında kullanılan bir kelimedir; cümledeki bağlamına göre anlamı değişebilir.`;
     const result = await pool.query(
       `INSERT INTO words (level, word, translation, definition, example, synonyms, owner_id)
        VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7)

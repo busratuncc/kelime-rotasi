@@ -46,9 +46,8 @@ Gizlilik ve Aydınlatma Metni, veri sorumlusunun kimliği/iletişim bilgisi ile 
 
 `mobile/` klasöründe React Native ve Expo ile hazırlanmış yerel mobil uygulama bulunur. Ekranlar Android/iOS bileşenleriyle çizilir; WebView kullanmaz. Hesap, kelime ve ilerleme verileri aynı Express/PostgreSQL API’sine kaydedilir.
 
-1. `mobile/.env.example` dosyasını `.env` olarak kopyalayın.
-2. `EXPO_PUBLIC_API_URL` değerini API’nizin HTTPS adresine ayarlayın (ör. `https://alanadiniz.com`). Bu değer uygulama paketine yazılır ve gizli bilgi olmamalıdır.
-3. `cd mobile` içinde Expo hesabıyla `npm install -g eas-cli`, `eas login` ve ilk kurulumda `eas build:configure` çalıştırın.
-4. `eas build --platform android --profile preview` komutuyla kurulabilir APK alın. iOS için `eas build --platform ios --profile production` kullanın.
+Yerel Android emülatöründe geliştirme için `mobile/.env.example` dosyasını `.env` olarak kopyalayın, `EXPO_PUBLIC_API_URL` değerini emülatördeki API adresine ayarlayın ve `cd mobile && npm install && npm run android` çalıştırın.
+
+Kurulabilir Android APK’sı veya iOS uygulaması üretmek için `EXPO_PUBLIC_API_URL` değerini API’nizin HTTPS adresine ayarlayın (ör. `https://alanadiniz.com`). Bu değer pakete yazılır ve gizli bilgi olmamalıdır. `cd mobile` içinde Expo hesabıyla `npm install -g eas-cli`, `eas login` ve ilk kurulumda `eas build:configure` çalıştırın. Android APK için `eas build --platform android --profile preview`; iOS için `eas build --platform ios --profile production` kullanın.
 
 Yerel Android emülatöründe API `http://10.0.2.2:3000` adresinde olmalıdır. Fiziksel cihazda geliştirme yaparken `.env` içindeki adresi bilgisayarın yerel ağ IP’siyle değiştirin. Üretim sürümü için API’yi alan adında HTTPS arkasında yayınlayın. VPS dağıtım adımları `deploy/README.md` içindedir.

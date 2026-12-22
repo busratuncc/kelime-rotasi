@@ -109,6 +109,12 @@ export default function App() {
     return () => subscription.remove();
   }, []);
 
+  useEffect(() => {
+    if (!user) return;
+    const screen = { userId: String(user.id), page: page === 'study' || page === 'learned' ? page : 'home', level: currentLevel, index: wordIndex, revealed };
+    SecureStore.setItemAsync('kelime-rotasi-screen', JSON.stringify(screen)).catch(() => {});
+  }, [user, page, currentLevel, wordIndex, revealed]);
+
   async function loadData(authToken: string) {
     const [wordSets, progress] = await Promise.all([
       Promise.all(levels.map(async level => {
@@ -123,11 +129,16 @@ export default function App() {
   }
 
   async function enterApp(nextUser: User, nextToken: string) {
+    let saved: { userId?: string; page?: Page; level?: Level; index?: number; revealed?: boolean } | null = null;
+    try { saved = JSON.parse((await SecureStore.getItemAsync('kelime-rotasi-screen')) || 'null'); } catch { saved = null; }
     setUser(nextUser);
     setToken(nextToken);
-    setCurrentLevel(nextUser.startLevel || 'A1');
-    setWordIndex(0);
-    setPage('home');
+    const restore = saved?.userId === String(nextUser.id);
+    const restoredLevel = restore && saved?.level && levels.includes(saved.level) ? saved.level : nextUser.startLevel || 'A1';
+    setCurrentLevel(restoredLevel);
+    setWordIndex(restore && Number.isFinite(saved?.index) ? Math.max(0, Number(saved?.index)) : 0);
+    setRevealed(restore && saved?.revealed === true);
+    setPage(restore && (saved?.page === 'study' || saved?.page === 'learned') ? saved.page : 'home');
     await loadData(nextToken);
   }
 
@@ -148,6 +159,7 @@ export default function App() {
   async function logout() {
     try { await request('/auth/logout', { method: 'POST' }); } catch { /* Local token is still removed. */ }
     await SecureStore.deleteItemAsync('kelime-rotasi-token');
+    await SecureStore.deleteItemAsync('kelime-rotasi-screen');
     setToken(null); setUser(null); setWords({ A1: [], A2: [], B1: [], B2: [], C1: [], C2: [] }); setLearned(new Set()); setPage('auth');
   }
 
@@ -269,11 +281,11 @@ export default function App() {
 
         {page === 'study' && <ScrollView contentContainerStyle={styles.pageContent}>
           <View style={styles.rowBetween}><Pressable onPress={() => setPage('home')}><Text style={{ color: palette.green, fontWeight: '700' }}>← Ana sayfa</Text></Pressable><Pressable onPress={() => setPage('learned')}><Text style={{ color: palette.green, fontWeight: '700' }}>Öğrendiklerim</Text></Pressable></View>
-          <Text style={[styles.eyebrow, { color: palette.green, marginTop: 26 }]}>KELİME ÇALIŞMA SAYFASI</Text><Text style={[styles.heading, { color: palette.text }]}>{currentLevel} kelimeleri</Text><Text style={[styles.subtitle, { color: palette.muted }]}>{currentWord ? `${wordIndex + 1} / ${currentWords.length}` : 'Bu seviyede kelime bulunamadı'}</Text>
+          <Text style={[styles.eyebrow, { color: palette.green, marginTop: 26 }]}>KELİME ÇALIŞMA SAYFASI</Text><Text style={[styles.heading, { color: palette.text }]}>{currentLevel} kelimeleri</Text><Text style={[styles.subtitle, { color: palette.muted }]}>{currentWord ? `${learned.size} kelime öğrenildi` : 'Bu seviyede kelime bulunamadı. Yeni kelime ekleyebilirsin.'}</Text>
           {currentWord ? <View style={[styles.wordCard, { backgroundColor: palette.card, borderColor: palette.green }]}>
             <View style={styles.rowBetween}><Text style={{ color: palette.muted }}>{currentLevel} · {String(wordIndex + 1).padStart(2, '0')}</Text><Pressable onPress={() => Speech.speak(currentWord.word, { language: 'en-US' })} style={[styles.soundButton, { backgroundColor: palette.bg }]}><Text style={{ color: palette.text, fontSize: 17 }}>🔊</Text></Pressable></View>
-            <Pressable onPress={() => setRevealed(value => !value)} style={styles.wordReveal}><Text style={[styles.wordText, { color: palette.text }]}>{currentWord.word}</Text><Text style={[styles.translation, { color: palette.green }]}>{revealed ? currentWord.translation : 'Anlamı ve açıklamayı görmek için dokun'}</Text>
-              {revealed ? <View style={[styles.detailsBox, { borderTopColor: palette.line }]}><Text style={[styles.definition, { color: palette.text }]}>{currentWord.definition}</Text><Text style={[styles.detailLabel, { color: palette.green }]}>ÖRNEK CÜMLE</Text><Text style={[styles.detailText, { color: palette.muted }]}>{currentWord.example}</Text><Text style={[styles.detailLabel, { color: palette.green }]}>EŞ ANLAMLILAR</Text><Text style={[styles.detailText, { color: palette.muted }]}>{currentWord.synonyms?.length ? currentWord.synonyms.join(', ') : 'Bu kelime için yakın eş anlamlı eklenmemiş.'}</Text></View> : null}
+            <Pressable onPress={() => setRevealed(value => !value)} style={styles.wordReveal}><Text style={[styles.wordText, { color: palette.text }]}>{currentWord.word}</Text><Text style={[styles.translation, { color: palette.green }]}>{revealed ? currentWord.translation : 'Türkçe anlamını görmek için dokun'}</Text>
+              <View style={[styles.detailsBox, { borderTopColor: palette.line }]}><Text style={[styles.detailLabel, { color: palette.green }]}>AÇIKLAMA</Text><Text style={[styles.definition, { color: palette.text }]}>{currentWord.definition}</Text><Text style={[styles.detailLabel, { color: palette.green }]}>ÖRNEK CÜMLE</Text><Text style={[styles.detailText, { color: palette.muted }]}>{currentWord.example}</Text><Text style={[styles.detailLabel, { color: palette.green }]}>EŞ ANLAMLILAR</Text><Text style={[styles.detailText, { color: palette.muted }]}>{currentWord.synonyms?.length ? currentWord.synonyms.join(', ') : 'Bu kelime için yakın eş anlamlı eklenmemiş.'}</Text></View>
             </Pressable>
             {actionButton(learned.has(currentWord.id) ? '✓ Öğrenildi' : 'Öğrendim', markLearned, true)}
           </View> : null}

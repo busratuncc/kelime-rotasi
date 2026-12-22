@@ -62,6 +62,11 @@ async function initDatabase() {
          VALUES ($1,$2,$3,$4,$5,$6::jsonb) ON CONFLICT DO NOTHING`,
         [item.level, item.word, item.translation, item.definition, item.example, JSON.stringify(item.synonyms)]
       );
+      await client.query(
+        `UPDATE words SET translation = $3, definition = $4, example = $5, synonyms = $6::jsonb
+         WHERE owner_id IS NULL AND level = $1 AND lower(word) = lower($2)`,
+        [item.level, item.word, item.translation, item.definition, item.example, JSON.stringify(item.synonyms)]
+      );
     }
     await client.query('COMMIT');
   } catch (error) {
