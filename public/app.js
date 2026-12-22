@@ -20,7 +20,13 @@ function storageRemove(key) {
 
 function saveScreen() {
   if (!state.user) return;
-  storageSet(screenStorageKey, JSON.stringify({ userId: String(state.user.id), page: state.page, level: state.currentLevel, index: state.index, revealed: state.revealed }));
+  const screen = { userId: String(state.user.id), page: state.page, level: state.currentLevel, index: state.index, revealed: state.revealed };
+  storageSet(screenStorageKey, JSON.stringify(screen));
+  const params = new URLSearchParams();
+  params.set('screen', screen.page);
+  params.set('level', screen.level);
+  params.set('index', String(screen.index));
+  history.replaceState(history.state, '', `${location.pathname}?${params.toString()}`);
 }
 
 async function api(path, options = {}) {
@@ -168,6 +174,13 @@ async function startSession(user) {
       state.revealed = saved.revealed === true;
       state.page = ['dashboard', 'studyView', 'learnedView'].includes(saved.page) ? saved.page : 'dashboard';
     }
+    const params = new URLSearchParams(location.search);
+    const urlPage = params.get('screen');
+    const urlLevel = params.get('level');
+    const urlIndex = params.get('index');
+    if (['dashboard', 'studyView', 'learnedView'].includes(urlPage)) state.page = urlPage;
+    if (levels.includes(urlLevel)) state.currentLevel = urlLevel;
+    if (urlIndex !== null && Number.isFinite(Number(urlIndex))) state.index = Math.max(0, Number(urlIndex));
     renderDashboard();
     showPage(state.page);
   } catch (error) { notify(error.message); }
@@ -183,6 +196,7 @@ function renderDashboard() {
   document.querySelectorAll('.level:not(.locked)').forEach(button => button.onclick = () => {
     state.currentLevel = button.dataset.level;
     state.index = 0;
+    saveScreen();
     renderDashboard();
   });
 
@@ -366,6 +380,7 @@ async function logout() {
   state.learned.clear();
   state.page = 'dashboard';
   storageRemove(screenStorageKey);
+  history.replaceState(history.state, '', location.pathname);
   showAuth('login');
 }
 
