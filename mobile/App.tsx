@@ -202,6 +202,16 @@ export default function App() {
     return result.words;
   }
 
+  async function speakEnglish(text: string) {
+    try {
+      const voices = await Speech.getAvailableVoicesAsync();
+      const voice = voices.find(item => /^en(?:-|_|$)/i.test(item.language));
+      if (!voice) { setMessage('Bu cihazda İngilizce ses yüklü değil.'); return; }
+      await Speech.stop();
+      Speech.speak(text, { language: voice.language, voice: voice.identifier });
+    } catch { setMessage('İngilizce ses kullanılamıyor.'); }
+  }
+
   async function markLearned() {
     if (!currentWord) return;
     try {
@@ -319,7 +329,7 @@ export default function App() {
           <View style={styles.rowBetween}><Pressable onPress={() => setPage('home')}><Text style={{ color: palette.green, fontWeight: '700' }}>← Ana sayfa</Text></Pressable><Pressable onPress={() => setPage('learned')}><Text style={{ color: palette.green, fontWeight: '700' }}>Öğrendiklerim</Text></Pressable></View>
           <Text style={[styles.eyebrow, { color: palette.green, marginTop: 26 }]}>KELİME ÇALIŞMA SAYFASI</Text><Text style={[styles.heading, { color: palette.text }]}>{currentLevel} kelimeleri</Text><Text style={[styles.subtitle, { color: palette.muted }]}>{currentWord ? `${learned.size} kelime öğrenildi` : 'Bu seviyede kelime bulunamadı. Yeni kelime ekleyebilirsin.'}</Text>
           {currentWord ? <View style={[styles.wordCard, { backgroundColor: palette.card, borderColor: palette.green }]}>
-            <View style={styles.rowBetween}><Text style={{ color: palette.muted }}>{currentLevel} · {String(wordIndex + 1).padStart(2, '0')}</Text><Pressable onPress={() => Speech.speak(currentWord.word, { language: 'en-US' })} style={[styles.soundButton, { backgroundColor: palette.bg }]}><Text style={{ color: palette.text, fontSize: 17 }}>🔊</Text></Pressable></View>
+            <View style={styles.rowBetween}><Text style={{ color: palette.muted }}>{currentLevel} · {String(wordIndex + 1).padStart(2, '0')}</Text><Pressable onPress={() => { void speakEnglish(currentWord.word); }} style={[styles.soundButton, { backgroundColor: palette.bg }]}><Text style={{ color: palette.text, fontSize: 17 }}>🔊</Text></Pressable></View>
             <View style={styles.wordReveal}><Text style={[styles.wordText, { color: palette.text }]}>{currentWord.word}</Text><Text style={[styles.translation, { color: palette.green }]}>{currentWord.translation}</Text>
               <View style={[styles.detailsBox, { borderTopColor: palette.line }]}><Text style={[styles.detailLabel, { color: palette.green }]}>AÇIKLAMA</Text><Text style={[styles.definition, { color: palette.text }]}>{currentWord.definition}</Text><Text style={[styles.detailLabel, { color: palette.green }]}>GERÇEK KULLANIM ÖRNEĞİ</Text><Text style={[styles.detailText, { color: palette.muted }]}>{currentWord.example}</Text><Text style={[styles.detailLabel, { color: palette.green }]}>EŞ ANLAMLILAR</Text><Text style={[styles.detailText, { color: palette.muted }]}>{currentWord.synonyms?.length ? currentWord.synonyms.join(', ') : 'Bu kelime için yakın eş anlamlı eklenmemiş.'}</Text></View>
             </View>

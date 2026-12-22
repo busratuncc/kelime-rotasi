@@ -278,12 +278,22 @@ async function saveLearned() {
   } catch (error) { notify(error.message); }
 }
 
-function speakEnglish(text) {
+async function speakEnglish(text) {
   if (!('speechSynthesis' in window)) return notify('Tarayıcı sesli okumayı desteklemiyor.');
+  let voices = speechSynthesis.getVoices();
+  if (!voices.length) {
+    await new Promise(resolve => {
+      const timer = setTimeout(resolve, 700);
+      speechSynthesis.addEventListener('voiceschanged', () => { clearTimeout(timer); resolve(); }, { once: true });
+    });
+    voices = speechSynthesis.getVoices();
+  }
+  const voice = voices.find(item => /^en(?:-|_|$)/i.test(item.lang));
+  if (!voice) return notify('Bu cihazda İngilizce ses yüklü değil.');
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-US';
-  utterance.voice = speechSynthesis.getVoices().find(voice => /^en(-|_)/i.test(voice.lang)) || null;
+  utterance.lang = voice.lang;
+  utterance.voice = voice;
   speechSynthesis.speak(utterance);
 }
 
